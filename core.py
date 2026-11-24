@@ -41,6 +41,7 @@ class Paths:
         self.presets = os.path.join(self.app, "presets.json")
         self.presets_extra = os.path.join(self.app, "presets-extra.json")  # 자동 정리로 모드에 추가된 항목
         self.known = os.path.join(self.app, "known.json")  # 이미 본 항목 (새 항목 알림용)
+        self.auto_meta = os.path.join(self.app, "auto-meta.json")  # 자동으로 만든 한국어 이름·설명·상세
         self.plugins_installed = os.path.join(c, "plugins", "installed_plugins.json")
 
 
@@ -167,6 +168,46 @@ class Store:
                 shutil.copy2(b, _real(path))
             raise SwitchError(f"{os.path.basename(path)} 수정 실패 — 원래대로 되돌렸어요 ({e})") from e
 
+    # ── 자동 한국어 설명 (translator.py가 채움) ──
+    def auto_meta(self):
+        try:
+            return _read_json(self.p.auto_meta, {}) or {}
+        except SwitchError:
+            return {}
+
+    def save_auto_meta(self, entries):
+        data = self.auto_meta()
+        for iid, v in entries.items():
+            data[iid] = {**data.get(iid, {}), **v}
+        os.makedirs(self.p.app, exist_ok=True)
+        _atomic_write(self.p.auto_meta, _dump(data, "  "))
+
+    def source_text(self, it, limit=2500):
+        """상세 설명을 만들 때 참고할 원문 (SKILL.md 본문, 플러그인 README 등)."""
+        src = it.get("_src") or ""
+        cands = []
+        if os.path.isdir(src):
+            cands = [os.path.join(src, n) for n in ("SKILL.md", ".claude-plugin/plugin.json", "README.md")]
+            for sub in ("skills", "commands", "agents"):
+                d = os.path.join(src, sub)
+                if os.path.isdir(d):
+                    names = sorted(n.removesuffix(".md") for n in os.listdir(d) if not n.startswith("."))
+                    cands.append(f"[{sub}] " + ", ".join(names[:30]))
+        elif os.path.isfile(src):
+            cands = [src]
+        parts = []
+        for c in cands:
+            if c.startswith("["):
+                parts.append(c)
+                continue
+            try:
+                with open(c, encoding="utf-8", errors="replace") as f:
+                    parts.append(f.read(limit))
+            except OSError:
+                continue
+        text = "\n\n".join(parts).strip() or it.get("raw_desc", "")
+        return text[:limit]
+
     # ── 사용자 설정(그룹 변경) ──
     def group_overrides(self):
         return _read_json(self.p.groups, {}) or {}
@@ -260,8 +301,9 @@ class Store:
         for pr in self.presets():
             for iid in pr.get("on", []):
                 in_preset.setdefault(iid, []).append(pr["id"])
+        auto = self.auto_meta()
         for it in items:
-            self._decorate(it, overrides)
+            self._decorate(it, overrides, auto)
             it["presets"] = in_preset.get(it["id"], [])
         new = {i["id"] for i in self.new_items(items)}
         for it in items:
@@ -297,6 +339,13 @@ class Store:
                 })
         return out
 
+    @staticmethod
+    def _plugin_path(key, installed):
+        for rec in (installed.get("plugins", {}).get(key) or []):
+            if os.path.isdir(rec.get("installPath", "")):
+                return rec["installPath"]
+        return ""
+
     def _plugin_desc(self, key, installed):
         for rec in (installed.get("plugins", {}).get(key) or []):
             for cand in (".claude-plugin/plugin.json", "plugin.json"):
@@ -312,7 +361,7 @@ class Store:
         for key, val in (settings.get("enabledPlugins") or {}).items():
             out.append({
                 "id": f"plugin:{key}", "kind": "plugin", "key": key, "enabled": bool(val),
-                "raw_desc": self._plugin_desc(key, installed),
+                "raw_desc": self._plugin_desc(key, installed), "path": self._plugin_path(key, installed),
             })
         return out
 
@@ -345,12 +394,13 @@ class Store:
             if os.path.isdir(d):
                 name = os.path.basename(d)
                 out.append({"id": f"synced:{name}", "kind": "synced", "key": name, "enabled": True,
-                            "readonly": True,
+                            "readonly": True, "path": d,
                             "raw_desc": _frontmatter_description(os.path.join(d, "SKILL.md"))})
         return out
 
-    def _decorate(self, it, overrides):
-        m = self.meta["items"].get(it["id"]) or {}
+    def _decorate(self, it, overrides, auto=None):
+        a = (auto or {}).get(it["id"]) or {}
+        m = self.meta["items"].get(it["id"]) or a
         default_name = it["key"].split("@")[0]
         it["name"] = m.get("name") or default_name
         it["original"] = it["key"]
@@ -359,7 +409,8 @@ class Store:
         it["group"] = (overrides.get(it["id"]) or m.get("group")
                        or self.classify(it)[0] or self.meta["kind_default_group"].get(it["kind"], "etc"))
         it["readonly"] = bool(it.get("readonly"))
-        it.pop("path", None)
+        it["detail"] = a.get("detail")
+        it["_src"] = it.pop("path", None) or ""  # 화면에는 안 보냄 (server가 _로 시작하는 키 제거)
 
     # ───────────────────────── 토글 엔진 ─────────────────────────
     def set_enabled(self, item_id, enabled: bool):

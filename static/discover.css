@@ -1,0 +1,101 @@
+/* Skill Switch — 🔥 인기 탭 */
+
+/* 탭 */
+.tabs { display: flex; gap: 4px; margin-top: 12px; border-bottom: 1px solid var(--line); }
+.tabs button {
+  border: 0; background: transparent; cursor: pointer; padding: 0 14px; min-height: 38px;
+  color: var(--ink-2); font-weight: 600; border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+
+body[data-tab="discover"] .controls,
+body[data-tab="discover"] .presets,
+body[data-tab="discover"] #board,
+body[data-tab="discover"] .meter,
+body[data-tab="discover"] .bottom .notice,
+body[data-tab="discover"] #undo { display: none !important; }
+
+/* 상단 줄 */
+#discover { flex: 1; padding: 16px clamp(16px, 4vw, 36px) 96px; }
+.d-bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.d-title { margin: 0; font-size: 17px; letter-spacing: -0.01em; }
+.d-status { margin: 2px 0 0; font-size: 13px; color: var(--ink-2); }
+.d-status.error { color: var(--danger); font-weight: 600; }
+.d-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.d-actions .btn.ghost { color: var(--ink-2); border-color: var(--line-strong); min-height: 40px; background: var(--surface); }
+.d-actions .btn.ghost:hover { color: var(--ink); }
+.d-actions .btn:disabled { opacity: .55; cursor: progress; }
+
+/* 카드 목록 */
+.d-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 10px; }
+.d-list > * { min-width: 0; }
+.dcard {
+  display: flex; gap: 12px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 12px 14px 12px 10px; box-shadow: var(--shadow);
+}
+.dcard.installed { background: var(--surface-off); }
+.d-rank { flex: none; width: 34px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: 2px; }
+.d-rank b { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--ink); }
+.d-move { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.d-move.up { color: oklch(0.6 0.16 150); }
+.d-move.down { color: var(--ink-off); }
+.d-move.new { color: #fff; background: oklch(0.62 0.17 60); border-radius: 4px; padding: 0 4px; font-size: 10px; letter-spacing: .03em; }
+.d-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.d-head { display: flex; gap: 10px; align-items: flex-start; }
+.d-head .emoji { font-size: 24px; width: 28px; }
+.d-head .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dcard .desc {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.d-meta { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; align-items: center; }
+.d-meta .hot { color: oklch(0.55 0.17 40); font-weight: 600; }
+@media (prefers-color-scheme: dark) { .d-meta .hot { color: oklch(0.78 0.14 50); } }
+.d-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 4px; }
+.d-install {
+  border-radius: 8px; padding: 0 14px; min-height: 34px; cursor: pointer; font-weight: 700; font-size: 13.5px;
+  border: 1px solid transparent; background: var(--ink); color: var(--panel);
+}
+.d-install:hover:not(:disabled) { filter: brightness(1.15); }
+.d-install.some { background: transparent; color: var(--ink); border-color: var(--line-strong); }
+.d-install.done { background: transparent; color: oklch(0.55 0.13 150); border-color: transparent; cursor: default; }
+.d-install.busy { opacity: .65; cursor: progress; }
+
+/* 상세 */
+dialog.disc { width: min(720px, calc(100vw - 32px)); }
+dialog.disc .dt-body { max-height: 62vh; }
+dialog.disc .orig a { color: var(--ink); font-weight: 600; }
+.d-topics { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 10px !important; font-size: 12px; color: var(--ink-off); }
+.dt-body .d-items { list-style: none; padding: 0; gap: 6px; }
+.d-items li { border: 1px solid var(--line); border-radius: 8px; }
+.d-items li.is-on { background: var(--surface-off); }
+.d-items label { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; cursor: pointer; }
+.d-items input { margin-top: 4px; width: 16px; height: 16px; accent-color: var(--ink); flex: none; }
+.d-items small { color: var(--ink-2); font-size: 13px; }
+.d-badge { font-size: 11px; font-weight: 700; color: oklch(0.55 0.13 150); }
+.linkish { border: 0; background: none; padding: 0 4px; color: var(--focus); cursor: pointer; font-size: 12px; font-weight: 600; }
+.d-how { margin-top: 12px !important; font-size: 12.5px; color: var(--ink-2); }
+.dt-body code { font: 12px var(--mono); background: var(--panel); border-radius: 4px; padding: 1px 4px; overflow-wrap: anywhere; }
+.d-readme { border-top: 1px solid var(--line); padding-top: 12px; }
+
+/* README 마크다운 */
+.md { margin-top: 10px; font-size: 14px; overflow-wrap: anywhere; }
+.md h3, .md h4, .md h5, .md h6 { color: var(--ink); margin: 18px 0 6px; font-size: 15px; }
+.md h4 { font-size: 14px; }
+.md p { margin: 0 0 10px; }
+.md ul, .md ol { margin: 0 0 10px; padding-left: 1.4em; }
+.md pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow: auto; margin: 0 0 10px; }
+.md pre code { background: none; padding: 0; overflow-wrap: normal; }
+.md blockquote { margin: 0 0 10px; padding-left: 10px; border-left: 3px solid var(--line-strong); color: var(--ink-2); }
+.md a { color: var(--focus); }
+.md hr { border: 0; border-top: 1px solid var(--line); }
+.md-table { overflow: auto; margin: 0 0 10px; }
+.md table { border-collapse: collapse; font-size: 13px; }
+.md th, .md td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; vertical-align: top; }
+
+@media (max-width: 520px) {
+  .d-actions { width: 100%; }
+  .d-actions .seg { width: 100%; }
+}
+dialog.disc .btn.primary:disabled { opacity: .4; cursor: default; }
+.d-items small { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }

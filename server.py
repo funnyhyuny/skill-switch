@@ -18,7 +18,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import core  # noqa: E402
+import translator  # noqa: E402
 import updater  # noqa: E402
+import discover  # noqa: E402
+from urllib.parse import parse_qs, urlsplit  # noqa: E402
 
 STATIC = os.path.join(core.APP_DIR, "static")
 
@@ -31,10 +34,17 @@ class App:
         self.last_seen = time.time()
         self.updater = updater.Updater()
         self.restart = False
+        self.discover = discover.Discover(store.p)
+        self.translator = translator.Translator(store)
 
     # ── 상태 ──
     def state(self):
         items = self.store.scan()
+        self.translator.kick(items)       # 한국어 설명이 없는 항목은 백그라운드로 만들기
+        self.translator.mark(items)
+        for it in items:                  # 내부용 키(_로 시작)는 화면에 안 보냄
+            for k in [k for k in it if k.startswith("_")]:
+                del it[k]
         meta = self.store.meta
         toggleable = [i for i in items if not i["readonly"]]
         return {
@@ -47,6 +57,7 @@ class App:
             "undo": self.last_action["label"] if self.last_action else None,
             "version": updater.local_version(),
             "new_count": sum(1 for i in items if i.get("new")),
+            "auto_ko": self.translator.available,
         }
 
     def _apply(self, changes):
@@ -139,6 +150,14 @@ def make_handler(app: App, port: int):
                     return self._send(500, {"error": str(e)})
             if path == "/api/update":
                 return self._send(200, app.updater.check(force="force=1" in self.path))
+            if path == "/api/discover":
+                return self._send(200, app.discover.status())
+            if path == "/api/discover/detail":
+                repo = (parse_qs(urlsplit(self.path).query).get("repo") or [""])[0]
+                try:
+                    return self._send(200, app.discover.detail(repo))
+                except discover.DiscoverError as e:
+                    return self._send(404, {"error": str(e)})
             if path == "/api/ping":
                 return self._send(200, {"ok": True, "app": "skill-switch"})
             if path == "/":
@@ -164,6 +183,20 @@ def make_handler(app: App, port: int):
             except (ValueError, json.JSONDecodeError):
                 return self._send(400, {"error": "잘못된 요청"})
             path = self.path
+            # 인기 탭: 오래 걸리므로 app.lock 밖에서 (다른 화면이 멈추지 않게)
+            if path == "/api/discover/refresh":
+                app.discover.refresh_async(force=True)
+                return self._send(200, app.discover.status())
+            if path == "/api/discover/install":
+                try:
+                    names = body.get("names")
+                    result = app.discover.install(str(body.get("repo", "")),
+                                                  [str(n) for n in names] if isinstance(names, list) else None)
+                except discover.DiscoverError as e:
+                    return self._send(409, {"error": str(e)})
+                except OSError as e:
+                    return self._send(500, {"error": f"파일 작업 실패: {e}"})
+                return self._send(200, {"result": result, "status": app.discover.status()})
             try:
                 with app.lock:
                     if path == "/api/toggle":
@@ -230,6 +263,12 @@ def main():
                     httpd.shutdown()
                     return
         threading.Thread(target=watchdog, daemon=True).start()
+
+    def daily_discover():  # 켜져 있는 동안 하루 한 번 인기 목록 갱신
+        while True:
+            app.discover.refresh_async()
+            time.sleep(3600)
+    threading.Thread(target=daily_discover, daemon=True).start()
 
     if not args.no_open:
         threading.Timer(0.3, lambda: webbrowser.open(url)).start()

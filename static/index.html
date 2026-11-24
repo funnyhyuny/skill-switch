@@ -7,7 +7,9 @@
   <title>Skill Switch</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="discover.css">
   <script src="app.js" defer></script>
+  <script src="discover.js" defer></script>
 </head>
 <body>
   <header class="top">
@@ -23,6 +25,10 @@
         <strong id="count-on">–</strong><span class="meter-sep">/</span><span id="count-total">–</span>
       </p>
     </div>
+    <nav class="tabs" role="tablist" aria-label="화면">
+      <button type="button" role="tab" data-tab="mine" aria-selected="true">🎛️ 내 스킬</button>
+      <button type="button" role="tab" data-tab="discover" aria-selected="false">🔥 인기 30</button>
+    </nav>
     <div class="controls">
       <label class="search">
         <span class="visually-hidden">검색</span>
@@ -41,6 +47,43 @@
   <main id="board" aria-busy="true">
     <p class="loading">불러오는 중…</p>
   </main>
+
+  <main id="discover" hidden>
+    <div class="d-bar">
+      <div>
+        <h2 class="d-title">GitHub에서 뜨는 Claude Code 플러그인·스킬</h2>
+        <p class="d-status" id="discover-status" aria-live="polite"></p>
+      </div>
+      <div class="d-actions">
+        <div class="seg" role="radiogroup" aria-label="종류" id="discover-kind">
+          <button type="button" role="radio" aria-checked="true" data-kind="all">전체</button>
+          <button type="button" role="radio" aria-checked="false" data-kind="plugin">플러그인</button>
+          <button type="button" role="radio" aria-checked="false" data-kind="skill">스킬</button>
+          <button type="button" role="radio" aria-checked="false" data-kind="new">안 깐 것</button>
+        </div>
+        <button type="button" class="btn ghost" id="discover-refresh">↻ 새로고침</button>
+      </div>
+    </div>
+    <div class="d-list" id="discover-list"><p class="loading">불러오는 중…</p></div>
+  </main>
+
+  <dialog id="disc-dialog" class="detail disc" aria-labelledby="disc-title">
+    <form method="dialog">
+      <div class="dt-head">
+        <span class="dt-emoji" id="disc-emoji" aria-hidden="true"></span>
+        <div class="dt-names">
+          <h2 id="disc-title"></h2>
+          <p class="orig" id="disc-orig"></p>
+        </div>
+      </div>
+      <div class="dt-chips" id="disc-chips"></div>
+      <div class="dt-body" id="disc-body"></div>
+      <div class="dialog-actions">
+        <button class="btn ghost" value="cancel">닫기</button>
+        <button type="button" class="btn primary" id="disc-install">설치</button>
+      </div>
+    </form>
+  </dialog>
 
   <footer class="bottom">
     <p class="notice"><span aria-hidden="true">⚠</span> 바꾼 내용은 <b>Claude Code를 새로 열면</b> 적용돼요</p>
@@ -100,6 +143,23 @@
     </form>
   </dialog>
 
+  <dialog id="detail-dialog" class="detail" aria-labelledby="detail-title">
+    <form method="dialog">
+      <div class="dt-head">
+        <span class="dt-emoji" id="detail-emoji" aria-hidden="true"></span>
+        <div class="dt-names">
+          <h2 id="detail-title"></h2>
+          <p class="orig" id="detail-orig"></p>
+        </div>
+      </div>
+      <div class="dt-chips" id="detail-chips"></div>
+      <div class="dt-body" id="detail-body"></div>
+      <div class="dialog-actions">
+        <button class="btn ghost" value="cancel">닫기</button>
+      </div>
+    </form>
+  </dialog>
+
   <template id="card-tpl">
     <article class="card">
       <span class="lamp" aria-hidden="true"></span>
@@ -116,6 +176,7 @@
       <p class="desc"></p>
       <div class="card-foot">
         <span class="kind"></span>
+        <button type="button" class="detail-btn">상세</button>
         <span class="ctrl"></span>
       </div>
     </article>

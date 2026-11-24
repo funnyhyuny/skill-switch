@@ -28,6 +28,50 @@ function setState(s) {
   ui.state = s;
   ui.lastJson = JSON.stringify(s);
   render();
+  if ($("#detail-dialog").open) renderDetail();
+}
+
+// ── 상세 보기 ──
+function openDetail(id) {
+  ui.detailId = id;
+  renderDetail();
+  const d = $("#detail-dialog");
+  d.returnValue = "";
+  if (!d.open) d.showModal();
+}
+
+function renderDetail() {
+  const s = ui.state;
+  const it = s.items.find((i) => i.id === ui.detailId);
+  if (!it) return;
+  const g = s.groups.find((x) => x.id === it.group) || s.groups.find((x) => x.id === "etc");
+  const modes = s.presets.filter((p) => p.on.includes(it.id));
+  $("#detail-emoji").textContent = it.icon;
+  $("#detail-title").textContent = it.name;
+  $("#detail-orig").textContent = it.original;
+  const state = it.readonly ? `<span class="chip">🔒 보기 전용</span>`
+    : `<span class="chip ${it.enabled ? "on" : ""}">${it.enabled ? "● 켜짐" : "○ 꺼짐"}</span>`;
+  $("#detail-chips").innerHTML = state +
+    `<span class="chip">${esc(s.kind_labels[it.kind] || it.kind)}</span>` +
+    (g ? `<span class="chip">${g.icon} ${esc(g.name)}</span>` : "") +
+    modes.map((p) => `<span class="chip">${p.icon} ${esc(p.name)}</span>`).join("");
+
+  const d = it.detail;
+  const list = (arr) => `<ul>${arr.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  let html = `<h3>한 줄 요약</h3><p>${esc(it.desc || "설명 없음")}</p>`;
+  if (d) {
+    html += `<h3>어떤 건가요?</h3><p>${esc(d.summary)}</p>`;
+    if (d.uses?.length) html += `<h3>이럴 때 켜두면 좋아요</h3>${list(d.uses)}`;
+    if (d.notes?.length) html += `<h3>알아두면 좋아요</h3>${list(d.notes)}`;
+  } else if (it.detail_pending) {
+    html += `<h3>어떤 건가요?</h3><p class="dt-wait">자세한 한국어 설명을 만드는 중이에요… 잠시 후 이 창에 자동으로 나타나요.</p>`;
+  } else {
+    html += `<h3>어떤 건가요?</h3><p class="dt-wait">${s.auto_ko
+      ? "자세한 설명을 아직 만들지 못했어요. 잠시 뒤 다시 시도해요."
+      : "자세한 설명을 만들려면 Claude Code(claude 명령)가 설치되어 있어야 해요."}</p>`;
+  }
+  if (it.raw_desc) html += `<details><summary>원문 설명 보기</summary><p class="dt-raw">${esc(it.raw_desc)}</p></details>`;
+  $("#detail-body").innerHTML = html;
 }
 
 // ── 렌더 ──
@@ -104,6 +148,7 @@ function card(it, g) {
   if (!it.desc && it.raw_desc) $(".desc", el).title = it.raw_desc;
   $(".kind", el).textContent = ui.state.kind_labels[it.kind] || it.kind;
   $(".more", el).setAttribute("aria-label", `${it.name} 그룹 바꾸기`);
+  $(".detail-btn", el).setAttribute("aria-label", `${it.name} 자세히 보기`);
 
   const ctrl = $(".ctrl", el);
   if (it.readonly) {
@@ -225,6 +270,8 @@ $("#group-dialog").addEventListener("close", (e) => { if (e.target.returnValue =
 board.addEventListener("click", (e) => {
   const sw = e.target.closest(".switch");
   if (sw) return toggle(sw.closest("[data-id]").dataset.id);
+  const det = e.target.closest(".detail-btn");
+  if (det) return openDetail(det.closest("[data-id]").dataset.id);
   const more = e.target.closest(".more");
   if (more) return openGroup(more.closest("[data-id]").dataset.id);
 });
@@ -338,7 +385,7 @@ $("#version").title = "눌러서 업데이트 확인";
 let offline = false;
 let restarting = false;
 async function refresh() {
-  if (ui.pending.size || document.querySelector("dialog[open]")) return;
+  if (ui.pending.size || document.querySelector("dialog[open]:not(#detail-dialog)")) return;
   try {
     const s = await api("/api/state");
     if (loadedVersion && s.version !== loadedVersion) return location.reload(); // 업데이트 후 새 화면으로

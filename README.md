@@ -29,6 +29,15 @@ Claude Code의 스킬·명령·플러그인·커넥터를 한 화면에서 보�
 - 분류 규칙은 `meta.json`의 `auto_rules` (그룹별·모드별 키워드). 이름에 있는 단어가 설명보다 3배 중요
 - 기록 위치: `~/.claude/skill-switch/known.json`(본 항목), `presets-extra.json`(모드에 추가된 항목)
 
+## 🔥 인기 30 탭
+- GitHub에서 뜨는 Claude Code 플러그인·스킬 30개를 순위로 보여줌 (설치할 수 있는 저장소만 — awesome 목록 등은 제외)
+- 순위 = **하루에 늘어난 별 수**. 매일 별 개수를 기록해서 최근 7일 기준으로 계산(기록이 쌓이기 전엔 만든 날부터의 하루 평균). 어제보다 오르면 ▲, 새로 들어오면 NEW
+- 갱신: 매일 오전 9시 LaunchAgent(`~/Library/LaunchAgents/com.skillswitch.discover.plist`, Mac이 자고 있었으면 깰 때) + 앱이 켜져 있을 때 20시간 넘으면 자동, ↻ 새로고침 버튼
+- **설치** 버튼: 플러그인은 `claude plugin install 이름 --marketplace 저장소`, 스킬은 `~/Desktop/Skill/오픈소스/저장소이름`에 받고 `~/.claude/skills/`에 링크. 여러 개 든 저장소는 상세 창에서 골라서 설치
+- **상세** 버튼: README를 읽고 만든 한국어 설명(무엇인지·주요 기능·쓰면 좋은 때·사용법·주의점), 들어 있는 항목별 설명, README 원문
+- 한국어 설명은 설치된 `claude -p`(haiku)로 만들고 `~/.claude/skill-switch/discover-ko.json`에 저장. 목록은 `discover.json`, 별 기록은 `discover-history.json`
+- 수동 갱신: `python3 discover.py --refresh`
+
 ## 업데이트
 - 새 버전이 나오면 제목 옆에 **⬆ 업데이트** 버튼이 생김 (1시간마다 확인, 버전 글자를 누르면 바로 확인)
 - 누르면 바뀐 점을 보여주고 → 설치 → 자동 재시작. 이전 버전은 `~/.claude/skill-switch/app-backup/`에 보관(최근 3개)
