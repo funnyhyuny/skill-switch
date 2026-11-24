@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>스킬 스위치</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="title-row">
+      <div class="title-left">
+        <h1>스킬 스위치</h1>
+        <button type="button" class="version" id="version"></button>
+        <button type="button" class="update-btn" id="update-btn" hidden></button>
+      </div>
+      <p class="meter" id="meter" aria-live="polite">
+        <span class="meter-label">켜짐</span>
+        <strong id="count-on">–</strong><span class="meter-sep">/</span><span id="count-total">–</span>
+      </p>
+    </div>
+    <div class="controls">
+      <label class="search">
+        <span class="visually-hidden">검색</span>
+        <svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>
+        <input id="q" type="search" placeholder="이름·설명으로 찾기" autocomplete="off">
+      </label>
+      <div class="seg" role="radiogroup" aria-label="보기">
+        <button type="button" role="radio" aria-checked="true" data-filter="all">전체</button>
+        <button type="button" role="radio" aria-checked="false" data-filter="on">켜진 것</button>
+        <button type="button" role="radio" aria-checked="false" data-filter="off">꺼진 것</button>
+      </div>
+    </div>
+    <div class="presets" id="presets" aria-label="프리셋"></div>
+  </header>
+
+  <main id="board" aria-busy="true">
+    <p class="loading">불러오는 중…</p>
+  </main>
+
+  <footer class="bottom">
+    <p class="notice"><span aria-hidden="true">⚠</span> 바꾼 내용은 <b>Claude Code를 새로 열면</b> 적용돼요</p>
+    <div class="bottom-actions">
+      <span id="toast" class="toast" role="status" aria-live="polite"></span>
+      <button type="button" id="undo" class="btn ghost" hidden>되돌리기</button>
+    </div>
+  </footer>
+
+  <dialog id="preset-dialog" aria-labelledby="preset-title">
+    <form method="dialog">
+      <h2 id="preset-title"></h2>
+      <p class="dialog-sub" id="preset-sub"></p>
+      <div class="plan" id="preset-plan"></div>
+      <div class="dialog-actions">
+        <button class="btn ghost" value="cancel">취소</button>
+        <button class="btn primary" value="apply" id="preset-apply">적용하기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="update-dialog" aria-labelledby="update-title">
+    <form method="dialog">
+      <h2 id="update-title">새 버전이 있어요</h2>
+      <p class="dialog-sub" id="update-sub"></p>
+      <pre class="notes" id="update-notes"></pre>
+      <p class="dialog-sub small">현재 버전은 자동으로 백업되고, 내 설정·그룹·프리셋은 그대로 유지돼요.</p>
+      <div class="dialog-actions">
+        <button class="btn ghost" value="cancel">나중에</button>
+        <button class="btn primary" value="apply">지금 업데이트</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="group-dialog" aria-labelledby="group-title">
+    <form method="dialog">
+      <h2 id="group-title">그룹 바꾸기</h2>
+      <p class="dialog-sub" id="group-sub"></p>
+      <div class="group-list" id="group-list" role="radiogroup" aria-labelledby="group-title"></div>
+      <div class="dialog-actions">
+        <button class="btn ghost" value="reset" id="group-reset">기본값으로</button>
+        <button class="btn ghost" value="cancel">닫기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="card-tpl">
+    <article class="card">
+      <span class="lamp" aria-hidden="true"></span>
+      <div class="card-head">
+        <span class="emoji" aria-hidden="true"></span>
+        <div class="names">
+          <h3 class="name"></h3>
+          <p class="orig"></p>
+        </div>
+        <button type="button" class="more" aria-label="그룹 바꾸기">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="4" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="16" cy="10" r="1.6"/></svg>
+        </button>
+      </div>
+      <p class="desc"></p>
+      <div class="card-foot">
+        <span class="kind"></span>
+        <span class="ctrl"></span>
+      </div>
+    </article>
+  </template>
+</body>
+</html>
