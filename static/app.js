@@ -1,4 +1,4 @@
-// 스킬 스위치 — 화면
+// Skill Switch — 화면
 const $ = (s, el = document) => el.querySelector(s);
 const board = $("#board");
 const ui = { q: "", filter: "all", state: null, lastJson: "", pending: new Set(), groupTarget: null };
@@ -49,6 +49,9 @@ function render() {
   undo.textContent = s.undo ? `되돌리기 · ${s.undo}` : "되돌리기";
 
   renderPresets(s.presets);
+  const nb = $("#new-btn");
+  nb.hidden = !s.new_count;
+  nb.textContent = `🆕 새 항목 ${s.new_count}개 정리하기`;
 
   const focusedId = document.activeElement?.closest?.("[data-id]")?.dataset.id;
   const focusedCls = document.activeElement?.classList?.contains("more") ? ".more" : ".switch";
@@ -116,6 +119,12 @@ function card(it, g) {
     b.innerHTML = `<span class="state" aria-hidden="true">${it.enabled ? "켜짐" : "꺼짐"}</span><span class="track" aria-hidden="true"><span class="thumb"></span></span>`;
     ctrl.append(b);
   }
+  if (it.new) {
+    const n = document.createElement("span");
+    n.className = "badge-new";
+    n.textContent = "NEW";
+    $(".kind", el).after(n);
+  }
   if (it.broken) {
     const w = document.createElement("span");
     w.className = "broken";
@@ -165,9 +174,11 @@ async function openPreset(pid) {
       ? `켜기 ${ons.length}개 · 끄기 ${offs.length}개 — 나머지는 그대로`
       : "이미 이 모드 상태예요";
     const li = (arr) => arr.map((p) => `<li><span aria-hidden="true">${p.icon}</span> ${esc(p.name)}</li>`).join("");
+    const members = ui.state.items.filter((i) => preset.on.includes(i.id));
     $("#preset-plan").innerHTML =
       (ons.length ? `<div class="to-on"><h3>켜질 것</h3><ul>${li(ons)}</ul></div>` : "") +
-      (offs.length ? `<div class="to-off"><h3>꺼질 것</h3><ul>${li(offs)}</ul></div>` : "");
+      (offs.length ? `<div class="to-off"><h3>꺼질 것</h3><ul>${li(offs)}</ul></div>` : "") +
+      `<details class="members"><summary>이 모드에 들어 있는 것 ${members.length}개</summary><ul>${li(members)}</ul></details>`;
     $("#preset-apply").hidden = !plan.length;
     dlg.dataset.preset = pid;
     dlg.returnValue = "";
@@ -259,6 +270,31 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+// ── 새 항목 정리 ──
+$("#new-btn").addEventListener("click", () => {
+  const s = ui.state;
+  const groupOf = Object.fromEntries(s.groups.map((g) => [g.id, g]));
+  const presetOf = Object.fromEntries(s.presets.map((p) => [p.id, p]));
+  $("#new-list").innerHTML = s.items.filter((i) => i.new).map((it) => {
+    const g = groupOf[it.group] || groupOf.etc;
+    const modes = [...it.presets, ...(it.suggested_presets || [])].map((pid) => presetOf[pid]).filter(Boolean);
+    return `<li><span class="nl-emoji" aria-hidden="true">${it.icon}</span>
+      <div><b>${esc(it.name)}</b> <span class="nl-kind">${esc(s.kind_labels[it.kind] || it.kind)}</span>
+      <div class="nl-place">그룹 <span class="chip">${g.icon} ${esc(g.name)}</span>
+      ${modes.length ? `모드 ${modes.map((p) => `<span class="chip">${p.icon} ${esc(p.name)}</span>`).join("")}` : `<span class="nl-none">들어갈 모드 없음</span>`}</div></div></li>`;
+  }).join("");
+  const d = $("#new-dialog");
+  d.returnValue = "";
+  d.showModal();
+});
+$("#new-dialog").addEventListener("close", async (e) => {
+  if (e.target.returnValue !== "adopt") return;
+  try {
+    setState(await api("/api/new/adopt", {}));
+    toast("새 항목을 그룹과 모드에 넣었어요");
+  } catch (err) { toast(err.message, true); }
+});
+
 // ── 업데이트 ──
 let loadedVersion = null;
 let updateInfo = null;
@@ -312,7 +348,7 @@ async function refresh() {
     const j = JSON.stringify(s);
     if (j !== ui.lastJson) setState(s);
   } catch {
-    if (!offline && !restarting) { offline = true; toast("앱 서버가 꺼졌어요 — 스킬 스위치를 다시 실행해 주세요", true); }
+    if (!offline && !restarting) { offline = true; toast("앱 서버가 꺼졌어요 — Skill Switch를 다시 실행해 주세요", true); }
     offline = true;
   }
 }

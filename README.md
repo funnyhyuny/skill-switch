@@ -1,9 +1,9 @@
-# 스킬 스위치
+# Skill Switch
 
 Claude Code의 스킬·명령·플러그인·커넥터를 한 화면에서 보고 스위치로 켜고 끄는 앱.
 
 ## 실행
-- **`~/Applications/스킬 스위치.app`** 더블클릭 (Spotlight에서 "스킬 스위치")
+- **`~/Applications/Skill Switch.app`** 더블클릭 (Spotlight에서 "Skill Switch")
 - 또는 터미널: `python3 server.py` → http://127.0.0.1:47821
 - 창을 닫으면 3분 뒤 서버가 알아서 꺼짐
 
@@ -23,6 +23,12 @@ Claude Code의 스킬·명령·플러그인·커넥터를 한 화면에서 보�
 
 설정 파일을 고치기 전 `~/.claude/skill-switch/backup/`에 자동 백업(최근 10개), 고친 뒤 다시 읽어 확인하고 깨졌으면 즉시 복구.
 
+## 새로 설치한 스킬 자동 정리
+- 스킬·플러그인·커넥터를 새로 설치하면 제목 옆에 **🆕 새 항목 N개 정리하기** 버튼과 카드에 NEW 표시가 생김
+- 누르면 이름·설명을 보고 고른 그룹·모드를 보여주고, **정리하기** → 그룹 고정 + 해당 모드 버튼에 포함
+- 분류 규칙은 `meta.json`의 `auto_rules` (그룹별·모드별 키워드). 이름에 있는 단어가 설명보다 3배 중요
+- 기록 위치: `~/.claude/skill-switch/known.json`(본 항목), `presets-extra.json`(모드에 추가된 항목)
+
 ## 업데이트
 - 새 버전이 나오면 제목 옆에 **⬆ 업데이트** 버튼이 생김 (1시간마다 확인, 버전 글자를 누르면 바로 확인)
 - 누르면 바뀐 점을 보여주고 → 설치 → 자동 재시작. 이전 버전은 `~/.claude/skill-switch/app-backup/`에 보관(최근 3개)
@@ -40,4 +46,4 @@ Claude Code의 스킬·명령·플러그인·커넥터를 한 화면에서 보�
 - 테스트: `python3 -m unittest discover tests` (가짜 HOME에서만 동작)
 
 ## 파일
-`core.py` 스캐너+토글 엔진 · `updater.py` 업데이트 · `tools/publish.py` GitHub 올리기 · `server.py` 로컬 서버(표준 라이브러리만) · `static/` 화면 · `스킬 스위치.app` 실행기
+`core.py` 스캐너+토글 엔진 · `updater.py` 업데이트 · `tools/publish.py` GitHub 올리기 · `server.py` 로컬 서버(표준 라이브러리만) · `static/` 화면 · `Skill Switch.app` 실행기

@@ -1,4 +1,4 @@
-"""스킬 스위치 — 스캐너 + 토글 엔진.
+"""Skill Switch — 스캐너 + 토글 엔진.
 
 Claude Code에 연결된 스킬·명령·플러그인·MCP 커넥터를 찾고, 지우지 않고(이동/보관만) 켜고 끈다.
 HOME은 환경변수 SKILL_SWITCH_HOME으로 바꿀 수 있다(테스트용).
@@ -39,6 +39,8 @@ class Paths:
         self.backup = os.path.join(self.app, "backup")
         self.groups = os.path.join(self.app, "groups.json")
         self.presets = os.path.join(self.app, "presets.json")
+        self.presets_extra = os.path.join(self.app, "presets-extra.json")  # 자동 정리로 모드에 추가된 항목
+        self.known = os.path.join(self.app, "known.json")  # 이미 본 항목 (새 항목 알림용)
         self.plugins_installed = os.path.join(c, "plugins", "installed_plugins.json")
 
 
@@ -179,8 +181,71 @@ class Store:
         _atomic_write(self.p.groups, _dump(g, "  "))
 
     def presets(self):
-        data = _read_json(self.p.presets)
-        return data if data else self.meta["presets"]
+        base = _read_json(self.p.presets) or self.meta["presets"]
+        extra = _read_json(self.p.presets_extra, {}) or {}
+        out = []
+        for pr in base:
+            on = list(pr.get("on", []))
+            for iid in extra.get(pr["id"], []):
+                if iid not in on:
+                    on.append(iid)
+            out.append({**pr, "on": on})
+        return out
+
+    # ───────────────────────── 자동 분류 ─────────────────────────
+    def classify(self, it):
+        """이름·설명 키워드로 그룹과 들어갈 모드를 추천."""
+        name = " ".join([it.get("key", ""), it.get("name", "")]).lower().replace("-", " ").replace("_", " ")
+        desc = " ".join([it.get("raw_desc", ""), it.get("desc", "")]).lower()
+        text = name + " " + desc
+        rules = self.meta.get("auto_rules", {})
+        best, best_score = None, 0
+        for rule in rules.get("groups", []):
+            # 이름에 있는 단어는 3점, 설명에만 있으면 1점
+            score = sum(3 if _kw_in(kw, name) else 1 if _kw_in(kw, desc) else 0 for kw in rule["keywords"])
+            if score > best_score:
+                best, best_score = rule["group"], score
+        presets = []
+        if not it.get("readonly"):
+            for pid, kws in rules.get("presets", {}).items():
+                if any(_kw_in(kw, text) for kw in kws):
+                    presets.append(pid)
+        return best, presets
+
+    def new_items(self, items):
+        """처음 보는 항목들. 기록이 아예 없으면(첫 실행) 지금 것을 모두 '본 것'으로 저장."""
+        data = _read_json(self.p.known)
+        ids = [i["id"] for i in items]
+        if data is None:
+            os.makedirs(self.p.app, exist_ok=True)
+            _atomic_write(self.p.known, _dump({"known": ids}, "  "))
+            return []
+        known = set(data.get("known", []))
+        return [i for i in items if i["id"] not in known]
+
+    def adopt(self, ids):
+        """새 항목 정리: 추천 그룹 고정 + 추천 모드에 추가 + '본 것'으로 기록."""
+        items = {i["id"]: i for i in self.scan()}
+        extra = _read_json(self.p.presets_extra, {}) or {}
+        overrides = self.group_overrides()
+        preset_ids = {p["id"] for p in self.presets()}
+        done = []
+        for iid in ids:
+            it = items.get(iid)
+            if not it:
+                continue
+            if iid not in overrides and iid not in self.meta["items"]:
+                overrides[iid] = it["group"]
+            for pid in it.get("suggested_presets", []):
+                if pid in preset_ids and iid not in extra.setdefault(pid, []):
+                    extra[pid].append(iid)
+            done.append(iid)
+        os.makedirs(self.p.app, exist_ok=True)
+        _atomic_write(self.p.groups, _dump(overrides, "  "))
+        _atomic_write(self.p.presets_extra, _dump(extra, "  "))
+        known = (_read_json(self.p.known, {}) or {}).get("known", [])
+        _atomic_write(self.p.known, _dump({"known": sorted(set(known) | set(done))}, "  "))
+        return done
 
     # ───────────────────────── 스캐너 ─────────────────────────
     def scan(self):
@@ -191,8 +256,19 @@ class Store:
         items += self._scan_mcp()
         items += self._scan_cloud()
         overrides = self.group_overrides()
+        in_preset = {}
+        for pr in self.presets():
+            for iid in pr.get("on", []):
+                in_preset.setdefault(iid, []).append(pr["id"])
         for it in items:
             self._decorate(it, overrides)
+            it["presets"] = in_preset.get(it["id"], [])
+        new = {i["id"] for i in self.new_items(items)}
+        for it in items:
+            it["new"] = it["id"] in new
+            if it["new"]:
+                _, sp = self.classify(it)
+                it["suggested_presets"] = [p for p in sp if p not in it["presets"]]
         return items
 
     def _scan_dir_items(self, kind, on_dir, off_dir, is_skill):
@@ -280,7 +356,8 @@ class Store:
         it["original"] = it["key"]
         it["icon"] = m.get("icon") or self.meta["kind_icons"].get(it["kind"], "📦")
         it["desc"] = m.get("desc") or (_short(it.get("raw_desc", "")) if it.get("raw_desc") else "")
-        it["group"] = overrides.get(it["id"]) or m.get("group") or self.meta["kind_default_group"].get(it["kind"], "etc")
+        it["group"] = (overrides.get(it["id"]) or m.get("group")
+                       or self.classify(it)[0] or self.meta["kind_default_group"].get(it["kind"], "etc"))
         it["readonly"] = bool(it.get("readonly"))
         it.pop("path", None)
 
@@ -387,6 +464,14 @@ class Store:
                                      lambda d: (d.get("mcpServers") or {}).get(name) == rec["config"])
             vault["servers"].pop(name, None)
             _atomic_write(self.p.mcp_off, _dump(vault, "  "))
+
+
+def _kw_in(kw, text):
+    """키워드 포함 여부. 영문은 단어 경계로(‘ui’가 ‘build’에 걸리지 않게), 한글은 그냥 포함."""
+    kw = kw.lower()
+    if re.fullmatch(r"[a-z0-9.+#/ -]+", kw):
+        return re.search(r"(?<![a-z0-9])" + re.escape(kw) + r"(?![a-z0-9])", text) is not None
+    return kw in text
 
 
 def _mcp_summary(cfg):

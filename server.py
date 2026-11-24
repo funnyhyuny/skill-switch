@@ -1,4 +1,4 @@
-"""스킬 스위치 — 로컬 서버 (표준 라이브러리만 사용).
+"""Skill Switch — 로컬 서버 (표준 라이브러리만 사용).
 
 python3 server.py [--port 47821] [--no-open] [--idle-exit 180]
 127.0.0.1에서만 열리고, 다른 웹사이트가 몰래 설정을 바꾸지 못하도록
@@ -46,6 +46,7 @@ class App:
             "counts": {"on": sum(i["enabled"] for i in toggleable), "total": len(toggleable)},
             "undo": self.last_action["label"] if self.last_action else None,
             "version": updater.local_version(),
+            "new_count": sum(1 for i in items if i.get("new")),
         }
 
     def _apply(self, changes):
@@ -176,6 +177,9 @@ def make_handler(app: App, port: int):
                         app.undo()
                     elif path == "/api/group":
                         app.store.set_group(str(body["id"]), body.get("group") or None)
+                    elif path == "/api/new/adopt":
+                        ids = body.get("ids") or [i["id"] for i in app.store.scan() if i.get("new")]
+                        app.store.adopt([str(x) for x in ids])
                     elif path == "/api/update/apply":
                         try:
                             new = app.updater.apply()
@@ -216,7 +220,7 @@ def main():
     app = App(core.Store())
     httpd = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(app, args.port))
     url = f"http://127.0.0.1:{args.port}/"
-    print(f"스킬 스위치: {url}", flush=True)
+    print(f"Skill Switch: {url}", flush=True)
 
     if args.idle_exit > 0:
         def watchdog():

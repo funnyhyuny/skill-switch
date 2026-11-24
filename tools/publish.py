@@ -104,7 +104,7 @@ def release(r, sha):
     if gh("GET", f"/repos/{r}/releases/tags/{tag}", ok404=True):
         sys.exit(f"{tag} 릴리스가 이미 있어요 — VERSION 숫자를 올려 주세요")
     rel = gh("POST", f"/repos/{r}/releases", {"tag_name": tag, "target_commitish": sha,
-                                              "name": f"스킬 스위치 {tag}", "body": changelog_top() or tag})
+                                              "name": f"Skill Switch {tag}", "body": changelog_top() or tag})
     print(f"릴리스 {tag}: {rel['html_url']}  → 앱에 업데이트 버튼이 떠요")
 
 

@@ -159,7 +159,7 @@ class Updater:
             else:
                 shutil.copy2(s, d)
         # ~/Applications에 설치된 실행기도 같이 갱신
-        app_name = "스킬 스위치.app"
+        app_name = "Skill Switch.app"
         installed = os.path.join(os.path.expanduser("~"), "Applications", app_name)
         if os.path.isdir(os.path.join(src, app_name)) and os.path.isdir(installed):
             shutil.copytree(os.path.join(src, app_name), installed, dirs_exist_ok=True)

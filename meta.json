@@ -1,87 +1,901 @@
 {
-  "groups": [
-    {"id": "stock",    "icon": "📈", "name": "주식·금융",      "hue": 152},
-    {"id": "data",     "icon": "📊", "name": "데이터·통계",    "hue": 200},
-    {"id": "docs",     "icon": "✍️", "name": "문서·글쓰기",    "hue": 32},
-    {"id": "design",   "icon": "🎨", "name": "디자인·웹",      "hue": 330},
-    {"id": "dev",      "icon": "💻", "name": "개발 도구",      "hue": 250},
-    {"id": "analysis", "icon": "🔍", "name": "분석·리버싱",    "hue": 280},
-    {"id": "browser",  "icon": "🌐", "name": "브라우저·웹수집", "hue": 185},
-    {"id": "memory",   "icon": "🧠", "name": "기억",           "hue": 50},
-    {"id": "google",   "icon": "☁️", "name": "구글 연동",      "hue": 215},
-    {"id": "etc",      "icon": "📦", "name": "기타",           "hue": 0}
-  ],
-  "kind_labels": {"skill": "스킬", "command": "명령", "plugin": "플러그인", "mcp": "커넥터", "cloud": "클라우드", "synced": "계정 스킬"},
-  "kind_icons": {"skill": "🧩", "command": "⌨️", "plugin": "🔌", "mcp": "🔗", "cloud": "☁️", "synced": "🧩"},
-  "kind_default_group": {"skill": "etc", "command": "etc", "plugin": "etc", "mcp": "etc", "cloud": "etc", "synced": "etc"},
-  "cloud_default": ["Gmail", "Google Calendar", "Google Drive", "Claude Docs", "Firecrawl"],
-  "cloud_settings_url": "https://claude.ai/settings/connectors",
-  "items": {
-    "skill:aside-browser":               {"name": "브라우저 작업",     "icon": "🌐", "desc": "로그인된 사이트에서 대신 작업해줌", "group": "browser"},
-    "skill:krx-cli":                     {"name": "한국 주식 시세",    "icon": "📈", "desc": "코스피·코스닥·ETF 시세를 찾아줌", "group": "stock"},
-    "skill:reverse-engineer-anything":   {"name": "리버스 엔지니어링", "icon": "🔍", "desc": "앱·바이너리를 뜯어보고 분석해줌", "group": "analysis"},
-    "skill:stat-hypothesis-testing":     {"name": "통계 가설검정",     "icon": "🧪", "desc": "p값 해석, 검정 방법을 골라줌", "group": "data"},
-    "skill:statistical-analysis":        {"name": "통계 데이터 분석",  "icon": "📊", "desc": "기술통계·이상치·추세를 분석해줌", "group": "data"},
-    "skill:ui-ux-pro-max":               {"name": "UI/UX 디자인 사전", "icon": "🎛️", "desc": "색·글꼴·UX 규칙을 찾아 적용해줌", "group": "design"},
-    "skill:swiftui-pro":                 {"name": "SwiftUI 가이드",    "icon": "🦅", "desc": "SwiftUI 코드를 최신 방식으로 점검해줌", "group": "dev"},
-    "skill:webapp-testing":              {"name": "웹앱 자동 테스트",  "icon": "🧷", "desc": "브라우저로 웹앱을 눌러보며 확인해줌", "group": "dev"},
-
-    "command:mail":                      {"name": "메일 작성",         "icon": "✉️", "desc": "내용을 주면 메일로 정리해줌", "group": "docs"},
-
-    "plugin:superpowers@claude-plugins-official": {"name": "슈퍼파워",        "icon": "⚡", "desc": "기획→계획→구현 흐름을 잡아줌", "group": "dev"},
-    "plugin:superpowers@superpowers-marketplace": {"name": "슈퍼파워 (중복본)", "icon": "⚡", "desc": "위 슈퍼파워와 같은 것 — 하나만 켜기", "group": "dev"},
-    "plugin:claude-mem@thedotmack":               {"name": "클로드 기억",     "icon": "🧠", "desc": "지난 대화를 기억하고 찾아줌", "group": "memory"},
-    "plugin:andrej-karpathy-skills@karpathy-skills": {"name": "카파시 코딩 가이드", "icon": "📏", "desc": "코딩 실수를 줄이는 규칙을 지켜줌", "group": "dev"},
-    "plugin:frontend-design@claude-plugins-official": {"name": "프론트엔드 디자인", "icon": "🎨", "desc": "UI를 개성 있게 디자인해줌", "group": "design"},
-    "plugin:modern-web-guidance@claude-plugins-official": {"name": "최신 웹 가이드", "icon": "🧭", "desc": "최신 HTML·CSS·JS 방법을 알려줌", "group": "design"},
-    "plugin:swift-lsp@claude-plugins-official":   {"name": "Swift 코드 도우미", "icon": "🦅", "desc": "Swift 코드를 분석해줌", "group": "dev"},
-    "plugin:code-review@claude-plugins-official": {"name": "코드 리뷰",       "icon": "📝", "desc": "변경사항을 리뷰해줌", "group": "dev"},
-    "plugin:claude-security@claude-plugins-official": {"name": "보안 점검",   "icon": "🛡️", "desc": "보안 취약점을 찾아줌", "group": "dev"},
-    "plugin:document-skills@anthropic-agent-skills": {"name": "문서 스킬",    "icon": "📄", "desc": "Word·PPT·Excel·PDF를 만들어줌", "group": "docs"},
-    "plugin:superdesign@claude-plugins-official": {"name": "슈퍼디자인",      "icon": "🖌️", "desc": "디자인 시안을 만들어줌", "group": "design"},
-    "plugin:taste-skill@taste-skill":             {"name": "테이스트 스킬",   "icon": "👅", "desc": "디자인 감각을 잡아줌", "group": "design"},
-    "plugin:web-design-skills@garden-skills":     {"name": "웹 디자인 스킬",  "icon": "🖼️", "desc": "웹 디자인 기법 모음", "group": "design"},
-    "plugin:avoid-ai-design@local-plugins":       {"name": "AI티 안 나는 디자인", "icon": "🙅", "desc": "템플릿 느낌을 걷어내줌", "group": "design"},
-    "plugin:warp@claude-code-warp":               {"name": "Warp 터미널 연동", "icon": "💻", "desc": "Warp로 알림을 보내줌", "group": "dev"},
-
-    "mcp:notion":            {"name": "노션",              "icon": "📓", "desc": "노션 페이지·DB를 읽고 써줌", "group": "docs"},
-    "mcp:korea-stock-mcp":   {"name": "주식 공시·재무",    "icon": "🏦", "desc": "DART 공시·재무제표를 찾아줌", "group": "stock"},
-    "mcp:rea":               {"name": "리버싱 엔진",       "icon": "🔧", "desc": "REA 분석 도구를 연결해줌", "group": "analysis"},
-
-    "cloud:Gmail":            {"name": "Gmail",          "icon": "✉️", "desc": "메일을 읽고 초안을 써줌", "group": "google"},
-    "cloud:Google Calendar":  {"name": "Google 캘린더",  "icon": "📅", "desc": "일정을 보고 만들어줌", "group": "google"},
-    "cloud:Google Drive":     {"name": "Google 드라이브", "icon": "📁", "desc": "드라이브 파일을 찾고 읽어줌", "group": "google"},
-    "cloud:Claude Docs":      {"name": "Claude Docs",    "icon": "📃", "desc": "claude.ai 문서를 만들고 고쳐줌", "group": "docs"},
-    "cloud:Firecrawl":        {"name": "Firecrawl",      "icon": "🔥", "desc": "웹페이지를 검색·수집해줌", "group": "browser"},
-    "cloud:Claude Code Remote": {"name": "Claude Code 원격", "icon": "🛰️", "desc": "클라우드에서 Claude Code를 실행", "group": "dev"},
-
-    "synced:built-in-browser":  {"name": "내장 브라우저",   "icon": "🧭", "desc": "앱 안의 브라우저를 조작해줌", "group": "browser"},
-    "synced:chrome-browser":    {"name": "크롬 조작",       "icon": "🌐", "desc": "내 크롬에서 대신 작업해줌", "group": "browser"},
-    "synced:computer-use":      {"name": "컴퓨터 조작",     "icon": "🖱️", "desc": "화면을 보며 마우스·키보드를 써줌", "group": "browser"},
-    "synced:deep-research":     {"name": "심층 리서치",     "icon": "🔎", "desc": "여러 출처를 조사해 보고서로 정리", "group": "browser"},
-    "synced:docs":              {"name": "Claude 문서",     "icon": "📃", "desc": "claude.ai 문서 작성 가이드", "group": "docs"},
-    "synced:docx":              {"name": "Word 문서",       "icon": "📝", "desc": "Word 파일을 만들고 고쳐줌", "group": "docs"},
-    "synced:pptx":              {"name": "PPT 발표자료",    "icon": "📽️", "desc": "PPT 파일을 만들고 고쳐줌", "group": "docs"},
-    "synced:xlsx":              {"name": "Excel 표",        "icon": "📗", "desc": "Excel 파일을 만들고 계산해줌", "group": "docs"},
-    "synced:pdf":               {"name": "PDF",             "icon": "📕", "desc": "PDF를 읽고 합치고 나눠줌", "group": "docs"},
-    "synced:google-workspace":  {"name": "구글 워크스페이스", "icon": "🗂️", "desc": "구글 문서·시트 작업 가이드", "group": "google"},
-    "synced:import-memory":     {"name": "기억 가져오기",   "icon": "📥", "desc": "다른 곳의 기억을 옮겨줌", "group": "memory"},
-    "synced:morning":           {"name": "아침 브리핑",     "icon": "🌅", "desc": "오늘 일정·메일을 요약해줌", "group": "etc"},
-    "synced:skill-creator":     {"name": "스킬 만들기",     "icon": "🛠️", "desc": "새 스킬을 만들고 시험해줌", "group": "dev"}
+ "groups": [
+  {
+   "id": "stock",
+   "icon": "📈",
+   "name": "주식·금융",
+   "hue": 152
   },
-  "presets": [
-    {"id": "minimal", "icon": "🎯", "name": "최소 모드",
-     "on": ["plugin:superpowers@claude-plugins-official", "plugin:andrej-karpathy-skills@karpathy-skills", "plugin:claude-mem@thedotmack"]},
-    {"id": "stock", "icon": "📈", "name": "주식 분석 모드",
-     "on": ["plugin:superpowers@claude-plugins-official", "plugin:andrej-karpathy-skills@karpathy-skills", "plugin:claude-mem@thedotmack",
-            "skill:krx-cli", "mcp:korea-stock-mcp", "skill:statistical-analysis", "skill:stat-hypothesis-testing", "mcp:notion", "command:mail"]},
-    {"id": "coding", "icon": "💻", "name": "코딩 모드",
-     "on": ["plugin:superpowers@claude-plugins-official", "plugin:andrej-karpathy-skills@karpathy-skills", "plugin:claude-mem@thedotmack",
-            "plugin:frontend-design@claude-plugins-official", "plugin:modern-web-guidance@claude-plugins-official", "plugin:swift-lsp@claude-plugins-official",
-            "plugin:code-review@claude-plugins-official", "skill:ui-ux-pro-max", "skill:webapp-testing", "skill:swiftui-pro"]},
-    {"id": "design", "icon": "🎨", "name": "디자인 모드",
-     "on": ["plugin:superpowers@claude-plugins-official", "plugin:andrej-karpathy-skills@karpathy-skills", "plugin:claude-mem@thedotmack",
-            "plugin:frontend-design@claude-plugins-official", "plugin:modern-web-guidance@claude-plugins-official", "skill:ui-ux-pro-max",
-            "plugin:avoid-ai-design@local-plugins", "plugin:taste-skill@taste-skill", "plugin:web-design-skills@garden-skills"]}
-  ]
+  {
+   "id": "data",
+   "icon": "📊",
+   "name": "데이터·통계",
+   "hue": 200
+  },
+  {
+   "id": "docs",
+   "icon": "✍️",
+   "name": "문서·글쓰기",
+   "hue": 32
+  },
+  {
+   "id": "design",
+   "icon": "🎨",
+   "name": "디자인·프론트엔드",
+   "hue": 330
+  },
+  {
+   "id": "dev",
+   "icon": "💻",
+   "name": "개발 도구",
+   "hue": 250
+  },
+  {
+   "id": "backend",
+   "icon": "🗄️",
+   "name": "백엔드·DB",
+   "hue": 110
+  },
+  {
+   "id": "analysis",
+   "icon": "🔍",
+   "name": "분석·리버싱",
+   "hue": 280
+  },
+  {
+   "id": "browser",
+   "icon": "🌐",
+   "name": "브라우저·웹수집",
+   "hue": 185
+  },
+  {
+   "id": "memory",
+   "icon": "🧠",
+   "name": "기억",
+   "hue": 50
+  },
+  {
+   "id": "google",
+   "icon": "☁️",
+   "name": "구글 연동",
+   "hue": 215
+  },
+  {
+   "id": "etc",
+   "icon": "📦",
+   "name": "기타",
+   "hue": 0
+  }
+ ],
+ "kind_labels": {
+  "skill": "스킬",
+  "command": "명령",
+  "plugin": "플러그인",
+  "mcp": "커넥터",
+  "cloud": "클라우드",
+  "synced": "계정 스킬"
+ },
+ "kind_icons": {
+  "skill": "🧩",
+  "command": "⌨️",
+  "plugin": "🔌",
+  "mcp": "🔗",
+  "cloud": "☁️",
+  "synced": "🧩"
+ },
+ "kind_default_group": {
+  "skill": "etc",
+  "command": "etc",
+  "plugin": "etc",
+  "mcp": "etc",
+  "cloud": "etc",
+  "synced": "etc"
+ },
+ "cloud_default": [
+  "Gmail",
+  "Google Calendar",
+  "Google Drive",
+  "Claude Docs",
+  "Firecrawl"
+ ],
+ "cloud_settings_url": "https://claude.ai/settings/connectors",
+ "items": {
+  "skill:aside-browser": {
+   "name": "브라우저 작업",
+   "icon": "🌐",
+   "desc": "로그인된 사이트에서 대신 작업해줌",
+   "group": "browser"
+  },
+  "skill:krx-cli": {
+   "name": "한국 주식 시세",
+   "icon": "📈",
+   "desc": "코스피·코스닥·ETF 시세를 찾아줌",
+   "group": "stock"
+  },
+  "skill:reverse-engineer-anything": {
+   "name": "리버스 엔지니어링",
+   "icon": "🔍",
+   "desc": "앱·바이너리를 뜯어보고 분석해줌",
+   "group": "analysis"
+  },
+  "skill:stat-hypothesis-testing": {
+   "name": "통계 가설검정",
+   "icon": "🧪",
+   "desc": "p값 해석, 검정 방법을 골라줌",
+   "group": "data"
+  },
+  "skill:statistical-analysis": {
+   "name": "통계 데이터 분석",
+   "icon": "📊",
+   "desc": "기술통계·이상치·추세를 분석해줌",
+   "group": "data"
+  },
+  "skill:ui-ux-pro-max": {
+   "name": "UI/UX 디자인 사전",
+   "icon": "🎛️",
+   "desc": "색·글꼴·UX 규칙을 찾아 적용해줌",
+   "group": "design"
+  },
+  "skill:swiftui-pro": {
+   "name": "SwiftUI 가이드",
+   "icon": "🦅",
+   "desc": "SwiftUI 코드를 최신 방식으로 점검해줌",
+   "group": "dev"
+  },
+  "skill:webapp-testing": {
+   "name": "웹앱 자동 테스트",
+   "icon": "🧷",
+   "desc": "브라우저로 웹앱을 눌러보며 확인해줌",
+   "group": "dev"
+  },
+  "command:mail": {
+   "name": "메일 작성",
+   "icon": "✉️",
+   "desc": "내용을 주면 메일로 정리해줌",
+   "group": "docs"
+  },
+  "plugin:superpowers@claude-plugins-official": {
+   "name": "슈퍼파워",
+   "icon": "⚡",
+   "desc": "기획→계획→구현 흐름을 잡아줌",
+   "group": "dev"
+  },
+  "plugin:superpowers@superpowers-marketplace": {
+   "name": "슈퍼파워 (중복본)",
+   "icon": "⚡",
+   "desc": "위 슈퍼파워와 같은 것 — 하나만 켜기",
+   "group": "dev"
+  },
+  "plugin:claude-mem@thedotmack": {
+   "name": "클로드 기억",
+   "icon": "🧠",
+   "desc": "지난 대화를 기억하고 찾아줌",
+   "group": "memory"
+  },
+  "plugin:andrej-karpathy-skills@karpathy-skills": {
+   "name": "카파시 코딩 가이드",
+   "icon": "📏",
+   "desc": "코딩 실수를 줄이는 규칙을 지켜줌",
+   "group": "dev"
+  },
+  "plugin:frontend-design@claude-plugins-official": {
+   "name": "프론트엔드 디자인",
+   "icon": "🎨",
+   "desc": "UI를 개성 있게 디자인해줌",
+   "group": "design"
+  },
+  "plugin:modern-web-guidance@claude-plugins-official": {
+   "name": "최신 웹 가이드",
+   "icon": "🧭",
+   "desc": "최신 HTML·CSS·JS 방법을 알려줌",
+   "group": "design"
+  },
+  "plugin:swift-lsp@claude-plugins-official": {
+   "name": "Swift 코드 도우미",
+   "icon": "🦅",
+   "desc": "Swift 코드를 분석해줌",
+   "group": "dev"
+  },
+  "plugin:code-review@claude-plugins-official": {
+   "name": "코드 리뷰",
+   "icon": "📝",
+   "desc": "변경사항을 리뷰해줌",
+   "group": "dev"
+  },
+  "plugin:claude-security@claude-plugins-official": {
+   "name": "보안 점검",
+   "icon": "🛡️",
+   "desc": "보안 취약점을 찾아줌",
+   "group": "dev"
+  },
+  "plugin:document-skills@anthropic-agent-skills": {
+   "name": "문서 스킬",
+   "icon": "📄",
+   "desc": "Word·PPT·Excel·PDF를 만들어줌",
+   "group": "docs"
+  },
+  "plugin:superdesign@claude-plugins-official": {
+   "name": "슈퍼디자인",
+   "icon": "🖌️",
+   "desc": "디자인 시안을 만들어줌",
+   "group": "design"
+  },
+  "plugin:taste-skill@taste-skill": {
+   "name": "테이스트 스킬",
+   "icon": "👅",
+   "desc": "디자인 감각을 잡아줌",
+   "group": "design"
+  },
+  "plugin:web-design-skills@garden-skills": {
+   "name": "웹 디자인 스킬",
+   "icon": "🖼️",
+   "desc": "웹 디자인 기법 모음",
+   "group": "design"
+  },
+  "plugin:avoid-ai-design@local-plugins": {
+   "name": "AI티 안 나는 디자인",
+   "icon": "🙅",
+   "desc": "템플릿 느낌을 걷어내줌",
+   "group": "design"
+  },
+  "plugin:warp@claude-code-warp": {
+   "name": "Warp 터미널 연동",
+   "icon": "💻",
+   "desc": "Warp로 알림을 보내줌",
+   "group": "dev"
+  },
+  "skill:supabase-postgres-best-practices": {
+   "name": "Postgres 가이드",
+   "icon": "🐘",
+   "desc": "스키마·쿼리·인덱스·보안 규칙",
+   "group": "backend"
+  },
+  "skill:vercel-composition-patterns": {
+   "name": "React 컴포넌트 설계",
+   "icon": "🧬",
+   "desc": "재사용 쉬운 컴포넌트 구조를 잡아줌",
+   "group": "design"
+  },
+  "skill:vercel-react-best-practices": {
+   "name": "React 성능 가이드",
+   "icon": "⚛️",
+   "desc": "React·Next.js 코드를 빠르게 짜줌",
+   "group": "design"
+  },
+  "skill:web-design-guidelines": {
+   "name": "웹 UI 점검",
+   "icon": "✅",
+   "desc": "접근성·UX 규칙으로 화면을 검사해줌",
+   "group": "design"
+  },
+  "plugin:code-simplifier@claude-plugins-official": {
+   "name": "코드 다듬기",
+   "icon": "✂️",
+   "desc": "복잡한 코드를 읽기 쉽게 정리해줌",
+   "group": "dev"
+  },
+  "plugin:feature-dev@claude-plugins-official": {
+   "name": "기능 개발 흐름",
+   "icon": "🏗️",
+   "desc": "코드 파악→설계→구현→리뷰를 단계별로 진행",
+   "group": "dev"
+  },
+  "plugin:context7@claude-plugins-official": {
+   "name": "최신 공식 문서",
+   "icon": "📚",
+   "desc": "라이브러리 최신 문서를 찾아 참고해줌",
+   "group": "dev"
+  },
+  "plugin:playwright@claude-plugins-official": {
+   "name": "브라우저 자동 테스트",
+   "icon": "🎭",
+   "desc": "실제 브라우저로 화면을 눌러보며 테스트",
+   "group": "design"
+  },
+  "plugin:pyright-lsp@claude-plugins-official": {
+   "name": "Python 코드 분석",
+   "icon": "🐍",
+   "desc": "Python 타입·오류를 검사해줌",
+   "group": "backend"
+  },
+  "plugin:typescript-lsp@claude-plugins-official": {
+   "name": "TypeScript 코드 분석",
+   "icon": "🟦",
+   "desc": "TS/JS 코드 정의·참조·오류를 찾아줌",
+   "group": "dev"
+  },
+  "plugin:security-guidance@claude-plugins-official": {
+   "name": "보안 가이드",
+   "icon": "🔐",
+   "desc": "코드 수정 때 보안 위험을 경고해줌",
+   "group": "dev"
+  },
+  "plugin:chrome-devtools-mcp@claude-plugins-official": {
+   "name": "크롬 개발자도구",
+   "icon": "🛠️",
+   "desc": "크롬 성능·콘솔·네트워크를 들여다봐줌",
+   "group": "design"
+  },
+  "plugin:backend-development@claude-code-workflows": {
+   "name": "백엔드 설계",
+   "icon": "🗄️",
+   "desc": "API 설계·아키텍처·마이크로서비스",
+   "group": "backend"
+  },
+  "plugin:api-scaffolding@claude-code-workflows": {
+   "name": "API 뼈대 만들기",
+   "icon": "🧱",
+   "desc": "FastAPI 등 API 서버 뼈대를 만들어줌",
+   "group": "backend"
+  },
+  "plugin:database-design@claude-code-workflows": {
+   "name": "데이터베이스 설계",
+   "icon": "🗃️",
+   "desc": "테이블·스키마를 설계해줌",
+   "group": "backend"
+  },
+  "plugin:full-stack-orchestration@claude-code-workflows": {
+   "name": "풀스택 진행",
+   "icon": "🧩",
+   "desc": "프론트·백엔드·테스트·배포를 묶어 진행",
+   "group": "dev"
+  },
+  "plugin:python-development@claude-code-workflows": {
+   "name": "Python 개발",
+   "icon": "🐍",
+   "desc": "Python 구조·테스트·비동기·패키징",
+   "group": "backend"
+  },
+  "plugin:javascript-typescript@claude-code-workflows": {
+   "name": "JS·TS 패턴",
+   "icon": "🟨",
+   "desc": "모던 JS·TS와 Node 백엔드 패턴",
+   "group": "backend"
+  },
+  "plugin:frontend-mobile-development@claude-code-workflows": {
+   "name": "프론트·모바일 개발",
+   "icon": "📱",
+   "desc": "Next.js·React Native·Tailwind 패턴",
+   "group": "design"
+  },
+  "mcp:notion": {
+   "name": "노션",
+   "icon": "📓",
+   "desc": "노션 페이지·DB를 읽고 써줌",
+   "group": "docs"
+  },
+  "mcp:korea-stock-mcp": {
+   "name": "주식 공시·재무",
+   "icon": "🏦",
+   "desc": "DART 공시·재무제표를 찾아줌",
+   "group": "stock"
+  },
+  "mcp:rea": {
+   "name": "리버싱 엔진",
+   "icon": "🔧",
+   "desc": "REA 분석 도구를 연결해줌",
+   "group": "analysis"
+  },
+  "cloud:Gmail": {
+   "name": "Gmail",
+   "icon": "✉️",
+   "desc": "메일을 읽고 초안을 써줌",
+   "group": "google"
+  },
+  "cloud:Google Calendar": {
+   "name": "Google 캘린더",
+   "icon": "📅",
+   "desc": "일정을 보고 만들어줌",
+   "group": "google"
+  },
+  "cloud:Google Drive": {
+   "name": "Google 드라이브",
+   "icon": "📁",
+   "desc": "드라이브 파일을 찾고 읽어줌",
+   "group": "google"
+  },
+  "cloud:Claude Docs": {
+   "name": "Claude Docs",
+   "icon": "📃",
+   "desc": "claude.ai 문서를 만들고 고쳐줌",
+   "group": "docs"
+  },
+  "cloud:Firecrawl": {
+   "name": "Firecrawl",
+   "icon": "🔥",
+   "desc": "웹페이지를 검색·수집해줌",
+   "group": "browser"
+  },
+  "cloud:Claude Code Remote": {
+   "name": "Claude Code 원격",
+   "icon": "🛰️",
+   "desc": "클라우드에서 Claude Code를 실행",
+   "group": "dev"
+  },
+  "synced:built-in-browser": {
+   "name": "내장 브라우저",
+   "icon": "🧭",
+   "desc": "앱 안의 브라우저를 조작해줌",
+   "group": "browser"
+  },
+  "synced:chrome-browser": {
+   "name": "크롬 조작",
+   "icon": "🌐",
+   "desc": "내 크롬에서 대신 작업해줌",
+   "group": "browser"
+  },
+  "synced:computer-use": {
+   "name": "컴퓨터 조작",
+   "icon": "🖱️",
+   "desc": "화면을 보며 마우스·키보드를 써줌",
+   "group": "browser"
+  },
+  "synced:deep-research": {
+   "name": "심층 리서치",
+   "icon": "🔎",
+   "desc": "여러 출처를 조사해 보고서로 정리",
+   "group": "browser"
+  },
+  "synced:docs": {
+   "name": "Claude 문서",
+   "icon": "📃",
+   "desc": "claude.ai 문서 작성 가이드",
+   "group": "docs"
+  },
+  "synced:docx": {
+   "name": "Word 문서",
+   "icon": "📝",
+   "desc": "Word 파일을 만들고 고쳐줌",
+   "group": "docs"
+  },
+  "synced:pptx": {
+   "name": "PPT 발표자료",
+   "icon": "📽️",
+   "desc": "PPT 파일을 만들고 고쳐줌",
+   "group": "docs"
+  },
+  "synced:xlsx": {
+   "name": "Excel 표",
+   "icon": "📗",
+   "desc": "Excel 파일을 만들고 계산해줌",
+   "group": "docs"
+  },
+  "synced:pdf": {
+   "name": "PDF",
+   "icon": "📕",
+   "desc": "PDF를 읽고 합치고 나눠줌",
+   "group": "docs"
+  },
+  "synced:google-workspace": {
+   "name": "구글 워크스페이스",
+   "icon": "🗂️",
+   "desc": "구글 문서·시트 작업 가이드",
+   "group": "google"
+  },
+  "synced:import-memory": {
+   "name": "기억 가져오기",
+   "icon": "📥",
+   "desc": "다른 곳의 기억을 옮겨줌",
+   "group": "memory"
+  },
+  "synced:morning": {
+   "name": "아침 브리핑",
+   "icon": "🌅",
+   "desc": "오늘 일정·메일을 요약해줌",
+   "group": "etc"
+  },
+  "synced:skill-creator": {
+   "name": "스킬 만들기",
+   "icon": "🛠️",
+   "desc": "새 스킬을 만들고 시험해줌",
+   "group": "dev"
+  }
+ },
+ "presets": [
+  {
+   "id": "minimal",
+   "icon": "🎯",
+   "name": "최소 모드",
+   "on": [
+    "plugin:superpowers@claude-plugins-official",
+    "plugin:andrej-karpathy-skills@karpathy-skills",
+    "plugin:claude-mem@thedotmack"
+   ]
+  },
+  {
+   "id": "app",
+   "icon": "🏗️",
+   "name": "앱 만들기 모드",
+   "on": [
+    "plugin:superpowers@claude-plugins-official",
+    "plugin:andrej-karpathy-skills@karpathy-skills",
+    "plugin:claude-mem@thedotmack",
+    "plugin:feature-dev@claude-plugins-official",
+    "plugin:full-stack-orchestration@claude-code-workflows",
+    "plugin:context7@claude-plugins-official",
+    "plugin:typescript-lsp@claude-plugins-official",
+    "plugin:code-simplifier@claude-plugins-official",
+    "plugin:security-guidance@claude-plugins-official",
+    "plugin:code-review@claude-plugins-official",
+    "plugin:frontend-design@claude-plugins-official",
+    "plugin:modern-web-guidance@claude-plugins-official",
+    "skill:ui-ux-pro-max",
+    "plugin:avoid-ai-design@local-plugins",
+    "skill:vercel-react-best-practices",
+    "skill:vercel-composition-patterns",
+    "skill:web-design-guidelines",
+    "plugin:frontend-mobile-development@claude-code-workflows",
+    "plugin:playwright@claude-plugins-official",
+    "plugin:chrome-devtools-mcp@claude-plugins-official",
+    "skill:webapp-testing",
+    "plugin:backend-development@claude-code-workflows",
+    "plugin:api-scaffolding@claude-code-workflows",
+    "plugin:database-design@claude-code-workflows",
+    "plugin:python-development@claude-code-workflows",
+    "plugin:javascript-typescript@claude-code-workflows",
+    "skill:supabase-postgres-best-practices",
+    "plugin:pyright-lsp@claude-plugins-official",
+    "skill:swiftui-pro",
+    "plugin:swift-lsp@claude-plugins-official"
+   ]
+  },
+  {
+   "id": "stock",
+   "icon": "📈",
+   "name": "주식 분석 모드",
+   "on": [
+    "plugin:superpowers@claude-plugins-official",
+    "plugin:andrej-karpathy-skills@karpathy-skills",
+    "plugin:claude-mem@thedotmack",
+    "skill:krx-cli",
+    "mcp:korea-stock-mcp",
+    "skill:statistical-analysis",
+    "skill:stat-hypothesis-testing",
+    "mcp:notion",
+    "command:mail"
+   ]
+  },
+  {
+   "id": "coding",
+   "icon": "💻",
+   "name": "코딩 모드",
+   "on": [
+    "plugin:superpowers@claude-plugins-official",
+    "plugin:andrej-karpathy-skills@karpathy-skills",
+    "plugin:claude-mem@thedotmack",
+    "plugin:frontend-design@claude-plugins-official",
+    "plugin:modern-web-guidance@claude-plugins-official",
+    "plugin:swift-lsp@claude-plugins-official",
+    "plugin:code-review@claude-plugins-official",
+    "skill:ui-ux-pro-max",
+    "skill:webapp-testing",
+    "skill:swiftui-pro",
+    "plugin:context7@claude-plugins-official",
+    "plugin:typescript-lsp@claude-plugins-official",
+    "plugin:pyright-lsp@claude-plugins-official",
+    "plugin:code-simplifier@claude-plugins-official",
+    "plugin:feature-dev@claude-plugins-official"
+   ]
+  },
+  {
+   "id": "design",
+   "icon": "🎨",
+   "name": "디자인 모드",
+   "on": [
+    "plugin:superpowers@claude-plugins-official",
+    "plugin:andrej-karpathy-skills@karpathy-skills",
+    "plugin:claude-mem@thedotmack",
+    "plugin:frontend-design@claude-plugins-official",
+    "plugin:modern-web-guidance@claude-plugins-official",
+    "skill:ui-ux-pro-max",
+    "plugin:avoid-ai-design@local-plugins",
+    "plugin:taste-skill@taste-skill",
+    "plugin:web-design-skills@garden-skills",
+    "skill:web-design-guidelines",
+    "skill:vercel-composition-patterns"
+   ]
+  }
+ ],
+ "auto_rules": {
+  "groups": [
+   {
+    "group": "stock",
+    "keywords": [
+     "stock",
+     "주식",
+     "증권",
+     "krx",
+     "dart",
+     "kospi",
+     "kosdaq",
+     "finance",
+     "금융",
+     "trading",
+     "portfolio",
+     "etf"
+    ]
+   },
+   {
+    "group": "data",
+    "keywords": [
+     "statistic",
+     "statistics",
+     "통계",
+     "data analysis",
+     "analytics",
+     "pandas",
+     "chart",
+     "dashboard",
+     "visualization",
+     "hypothesis",
+     "regression"
+    ]
+   },
+   {
+    "group": "docs",
+    "keywords": [
+     "document",
+     "문서",
+     "docx",
+     "pptx",
+     "xlsx",
+     "pdf",
+     "notion",
+     "writing",
+     "글쓰기",
+     "mail",
+     "메일",
+     "slides",
+     "markdown",
+     "word",
+     "excel",
+     "docs"
+    ]
+   },
+   {
+    "group": "design",
+    "keywords": [
+     "design",
+     "디자인",
+     "frontend",
+     "front-end",
+     "프론트",
+     "ui",
+     "ux",
+     "css",
+     "tailwind",
+     "react",
+     "next.js",
+     "nextjs",
+     "vue",
+     "svelte",
+     "component",
+     "components",
+     "figma",
+     "accessibility",
+     "animation",
+     "e2e",
+     "playwright",
+     "taste",
+     "web",
+     "browser testing",
+     "devtools"
+    ]
+   },
+   {
+    "group": "backend",
+    "keywords": [
+     "backend",
+     "back-end",
+     "백엔드",
+     "api",
+     "apis",
+     "rest",
+     "graphql",
+     "database",
+     "databases",
+     "데이터베이스",
+     "postgres",
+     "postgresql",
+     "mysql",
+     "sql",
+     "sqlite",
+     "mongodb",
+     "redis",
+     "orm",
+     "prisma",
+     "schema",
+     "migration",
+     "migrations",
+     "server",
+     "서버",
+     "fastapi",
+     "django",
+     "flask",
+     "express",
+     "node.js",
+     "auth",
+     "microservices",
+     "queue"
+    ]
+   },
+   {
+    "group": "dev",
+    "keywords": [
+     "code",
+     "코드",
+     "coding",
+     "코딩",
+     "developer",
+     "git",
+     "review",
+     "리뷰",
+     "refactor",
+     "test",
+     "tests",
+     "testing",
+     "debug",
+     "lsp",
+     "typescript",
+     "python",
+     "swift",
+     "rust",
+     "workflow",
+     "security",
+     "보안",
+     "deploy",
+     "docker",
+     "devops",
+     "mcp",
+     "swiftui",
+     "language server"
+    ]
+   },
+   {
+    "group": "analysis",
+    "keywords": [
+     "reverse",
+     "리버스",
+     "binary",
+     "decompile",
+     "disassemble",
+     "malware",
+     "forensic",
+     "rea"
+    ]
+   },
+   {
+    "group": "browser",
+    "keywords": [
+     "browser",
+     "브라우저",
+     "crawl",
+     "scrape",
+     "scraping",
+     "크롤",
+     "web search",
+     "research",
+     "리서치",
+     "chrome",
+     "firecrawl",
+     "crawler"
+    ]
+   },
+   {
+    "group": "memory",
+    "keywords": [
+     "memory",
+     "기억",
+     "remember",
+     "recall",
+     "mem",
+     "claude mem",
+     "memories"
+    ]
+   },
+   {
+    "group": "google",
+    "keywords": [
+     "google",
+     "gmail",
+     "calendar",
+     "drive",
+     "구글"
+    ]
+   }
+  ],
+  "presets": {
+   "app": [
+    "frontend",
+    "front-end",
+    "프론트",
+    "backend",
+    "back-end",
+    "백엔드",
+    "react",
+    "next.js",
+    "nextjs",
+    "vue",
+    "svelte",
+    "tailwind",
+    "css",
+    "ui",
+    "ux",
+    "component",
+    "components",
+    "api",
+    "apis",
+    "rest",
+    "graphql",
+    "database",
+    "postgres",
+    "postgresql",
+    "sql",
+    "orm",
+    "prisma",
+    "server",
+    "fastapi",
+    "django",
+    "flask",
+    "express",
+    "node.js",
+    "typescript",
+    "javascript",
+    "full-stack",
+    "fullstack",
+    "풀스택",
+    "web app",
+    "웹앱",
+    "앱 개발",
+    "mobile",
+    "react native",
+    "e2e",
+    "playwright",
+    "deploy",
+    "auth",
+    "swift",
+    "swiftui",
+    "ios",
+    "macos",
+    "android",
+    "flutter",
+    "electron",
+    "desktop app"
+   ],
+   "coding": [
+    "code",
+    "coding",
+    "코딩",
+    "developer",
+    "refactor",
+    "debug",
+    "test",
+    "testing",
+    "lsp",
+    "typescript",
+    "python",
+    "git",
+    "review"
+   ],
+   "design": [
+    "design",
+    "디자인",
+    "ui",
+    "ux",
+    "css",
+    "figma",
+    "typography",
+    "animation"
+   ],
+   "stock": [
+    "stock",
+    "주식",
+    "krx",
+    "dart",
+    "finance",
+    "금융",
+    "trading"
+   ]
+  }
+ }
 }

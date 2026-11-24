@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>스킬 스위치</title>
+  <title>Skill Switch</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="app.css">
   <script src="app.js" defer></script>
@@ -13,9 +13,10 @@
   <header class="top">
     <div class="title-row">
       <div class="title-left">
-        <h1>스킬 스위치</h1>
+        <h1>Skill Switch</h1>
         <button type="button" class="version" id="version"></button>
         <button type="button" class="update-btn" id="update-btn" hidden></button>
+        <button type="button" class="new-btn" id="new-btn" hidden></button>
       </div>
       <p class="meter" id="meter" aria-live="polite">
         <span class="meter-label">켜짐</span>
@@ -48,6 +49,19 @@
       <button type="button" id="undo" class="btn ghost" hidden>되돌리기</button>
     </div>
   </footer>
+
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <form method="dialog">
+      <h2 id="new-title">새로 설치된 항목</h2>
+      <p class="dialog-sub">이름과 설명을 보고 알맞은 그룹과 모드를 골랐어요. 정리하면 모드 버튼에 포함돼요.</p>
+      <ul class="new-list" id="new-list"></ul>
+      <p class="dialog-sub small">그룹은 나중에 카드의 ⋯ 버튼으로 바꿀 수 있어요.</p>
+      <div class="dialog-actions">
+        <button class="btn ghost" value="cancel">나중에</button>
+        <button class="btn primary" value="adopt">정리하기</button>
+      </div>
+    </form>
+  </dialog>
 
   <dialog id="preset-dialog" aria-labelledby="preset-title">
     <form method="dialog">

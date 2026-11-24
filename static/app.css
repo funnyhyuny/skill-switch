@@ -1,4 +1,4 @@
-/* 스킬 스위치 — 분전반(차단기 패널) 콘셉트
+/* Skill Switch — 분전반(차단기 패널) 콘셉트
    켜진 카드 = 그룹 색으로 불이 들어옴, 꺼진 카드 = 회색 */
 :root {
   --panel: #e9ecef;
@@ -73,6 +73,27 @@ button, input { font: inherit; color: inherit; }
   background: oklch(var(--on-l) 0.15 152); color: #fff; font-size: 13px; font-weight: 700;
 }
 .update-btn:hover { filter: brightness(1.08); }
+.new-btn {
+  align-self: center; border: 1px solid oklch(0.62 0.17 60); border-radius: 999px; padding: 0 12px; min-height: 30px;
+  cursor: pointer; background: oklch(0.96 0.05 80); color: oklch(0.38 0.1 60); font-size: 13px; font-weight: 700;
+}
+.new-btn:hover { background: oklch(0.93 0.07 80); }
+@media (prefers-color-scheme: dark) {
+  .new-btn { background: oklch(0.3 0.06 70); color: oklch(0.9 0.08 80); }
+  .new-btn:hover { background: oklch(0.35 0.07 70); }
+}
+.badge-new {
+  font-size: 11px; font-weight: 800; letter-spacing: .04em; line-height: 18px; padding: 0 6px; border-radius: 4px;
+  background: oklch(0.62 0.17 60); color: #fff;
+}
+.new-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-height: 50vh; overflow: auto; }
+.new-list li { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.nl-emoji { font-size: 22px; line-height: 1.2; }
+.nl-kind { font-size: 12px; color: var(--ink-off); }
+.nl-place { margin-top: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 12px; color: var(--ink-2); }
+.nl-none { color: var(--ink-off); }
+.chip { border: 1px solid var(--line-strong); border-radius: 999px; padding: 0 8px; line-height: 20px; color: var(--ink); }
+.members summary { cursor: pointer; font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }
 .update-btn:disabled { cursor: progress; opacity: .7; }
 .notes {
   margin: 0; max-height: 40vh; overflow: auto; white-space: pre-wrap; font: 13px/1.5 var(--font);

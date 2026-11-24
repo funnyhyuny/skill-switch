@@ -180,3 +180,56 @@ class RealFileRoundtrip(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NewItemTests(Base):
+    """새로 설치된 항목 감지 → 자동 분류 → 정리."""
+
+    def install_skill(self, name, desc):
+        d = os.path.join(self.home, ".claude", "skills", name)
+        os.makedirs(d)
+        with open(os.path.join(d, "SKILL.md"), "w") as f:
+            f.write(f"---\nname: {name}\ndescription: {desc}\n---\n")
+
+    def test_first_run_marks_everything_known(self):
+        self.assertFalse(any(i["new"] for i in self.store.scan()))
+
+    def test_new_skill_flagged_and_classified(self):
+        self.store.scan()  # 첫 실행 기록
+        self.install_skill("fastapi-crud", "Build REST API endpoints with FastAPI and PostgreSQL database models.")
+        it = self.item("skill:fastapi-crud")
+        self.assertTrue(it["new"])
+        self.assertEqual(it["group"], "backend")
+        self.assertIn("app", it["suggested_presets"])
+        self.assertNotIn("minimal", it["suggested_presets"])
+
+    def test_frontend_skill_goes_to_design_and_app(self):
+        self.store.scan()
+        self.install_skill("react-forms", "Accessible React form components styled with Tailwind CSS.")
+        it = self.item("skill:react-forms")
+        self.assertEqual(it["group"], "design")
+        self.assertIn("app", it["suggested_presets"])
+
+    def test_unrelated_skill_not_in_app_mode(self):
+        self.store.scan()
+        self.install_skill("kospi-watch", "코스피 주식 시세를 알려줌")
+        it = self.item("skill:kospi-watch")
+        self.assertEqual(it["group"], "stock")
+        self.assertNotIn("app", it["suggested_presets"])
+        self.assertIn("stock", it["suggested_presets"])
+
+    def test_adopt_adds_to_presets_and_clears_new(self):
+        self.store.scan()
+        self.install_skill("fastapi-crud", "Build REST API endpoints with FastAPI and PostgreSQL.")
+        self.store.adopt(["skill:fastapi-crud"])
+        it = self.item("skill:fastapi-crud")
+        self.assertFalse(it["new"])
+        self.assertIn("app", it["presets"])
+        app = next(p for p in self.store.presets() if p["id"] == "app")
+        self.assertIn("skill:fastapi-crud", app["on"])
+        self.assertEqual(self.store.group_overrides()["skill:fastapi-crud"], "backend")
+
+    def test_keyword_word_boundary(self):
+        self.assertFalse(core._kw_in("ui", "build tools"))
+        self.assertTrue(core._kw_in("ui", "a ui kit"))
+        self.assertTrue(core._kw_in("주식", "한국주식 조회"))

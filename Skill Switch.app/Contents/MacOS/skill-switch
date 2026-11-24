@@ -1,5 +1,5 @@
 #!/bin/bash
-# 스킬 스위치 실행기: 서버가 없으면 켜고, 화면을 연다.
+# Skill Switch 실행기: 서버가 없으면 켜고, 화면을 연다.
 # 앱 폴더 찾기: ① 이 .app이 저장소 안에 있으면 그 폴더 ② 마지막으로 실행된 위치 기록
 HERE="$(cd "$(dirname "$0")/../../.." && pwd)"
 if [ -f "$HERE/server.py" ]; then
@@ -8,16 +8,16 @@ elif [ -f "$HOME/.claude/skill-switch/app-dir" ]; then
   APP_DIR="$(cat "$HOME/.claude/skill-switch/app-dir")"
 fi
 if [ -z "$APP_DIR" ] || [ ! -f "$APP_DIR/server.py" ]; then
-  osascript -e 'display alert "스킬 스위치" message "앱 폴더를 찾을 수 없어요. 앱 폴더에서 python3 server.py를 한 번 실행해 주세요."'; exit 1
+  osascript -e 'display alert "Skill Switch" message "앱 폴더를 찾을 수 없어요. 앱 폴더에서 python3 server.py를 한 번 실행해 주세요."'; exit 1
 fi
 PY=""
 for c in /opt/homebrew/bin/python3 /usr/local/bin/python3 "$HOME/.pyenv/shims/python3" /opt/anaconda3/bin/python3; do
   [ -x "$c" ] && { PY="$c"; break; }
 done
 if [ -z "$PY" ]; then
-  osascript -e 'display alert "스킬 스위치" message "python3를 찾을 수 없어요. Homebrew로 설치해 주세요: brew install python"'; exit 1
+  osascript -e 'display alert "Skill Switch" message "python3를 찾을 수 없어요. Homebrew로 설치해 주세요: brew install python"'; exit 1
 fi
-# 스킬 스위치 서버인지 확인 (다른 프로그램이 포트를 쓰고 있을 수 있음)
+# Skill Switch 서버인지 확인 (다른 프로그램이 포트를 쓰고 있을 수 있음)
 is_ours() { curl -fs -m 1 "http://127.0.0.1:$1/api/ping" 2>/dev/null | grep -q '"skill-switch"'; }
 port_busy() { lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1; }
 PORT=""
@@ -26,7 +26,7 @@ for p in $(seq 47821 47830); do
 done
 if [ -z "$PORT" ]; then
   for p in $(seq 47821 47830); do port_busy $p || { PORT=$p; break; }; done
-  [ -z "$PORT" ] && { osascript -e 'display alert "스킬 스위치" message "빈 포트를 찾지 못했어요."'; exit 1; }
+  [ -z "$PORT" ] && { osascript -e 'display alert "Skill Switch" message "빈 포트를 찾지 못했어요."'; exit 1; }
   mkdir -p "$HOME/.claude/skill-switch"
   nohup "$PY" "$APP_DIR/server.py" --port $PORT --no-open >"$HOME/.claude/skill-switch/server.log" 2>&1 &
   for i in $(seq 1 50); do is_ours $PORT && break; sleep 0.1; done
