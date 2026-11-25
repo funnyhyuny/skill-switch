@@ -39,6 +39,8 @@ SKIP_PATH = re.compile(r"(^|/)(node_modules|\.git|tests?|fixtures|examples?|temp
 SAFE_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$")
 REPO_RE = re.compile(r"^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$")
 UA = "skill-switch"
+SEARCH_INSPECT = 24        # 검색 결과 중 설치 가능 여부를 확인할 최대 수
+SEARCH_Q = re.compile(r"^[\w가-힣 ._+#-]{1,60}$")
 
 
 class DiscoverError(Exception):
@@ -166,6 +168,8 @@ class Discover:
         self.ko_path = os.path.join(self.p.app, "discover-ko.json")
         self.ko_pending: set[str] = set()   # "cards" 또는 저장소 이름
         self.ko_lock = threading.Lock()
+        self.search_state = {"q": "", "items": [], "searching": False, "error": None}
+        self._search_inspect = {}           # 검색할 때 본 저장소 (pushed_at이 같으면 다시 안 봄)
 
     @property
     def gh(self):
@@ -335,18 +339,19 @@ class Discover:
             ko.setdefault(repo, {}).update(fields)
             self._save(self.ko_path, ko)
 
-    def ko_cards_async(self):
-        if "cards" in self.ko_pending or not claude_bin():
+    def ko_cards_async(self, items=None, key="cards"):
+        if key in self.ko_pending or not claude_bin():
             return
         ko = self._ko()
-        todo = [it for it in self.cache().get("items", [])
+        items = self.cache().get("items", []) if items is None else items
+        todo = [it for it in items
                 if ko.get(it["repo"], {}).get("src") != it["desc"] or not ko.get(it["repo"], {}).get("desc")]
         if not todo:
             return
-        self.ko_pending.add("cards")
-        threading.Thread(target=self._ko_cards, args=(todo,), daemon=True).start()
+        self.ko_pending.add(key)
+        threading.Thread(target=self._ko_cards, args=(todo, key), daemon=True).start()
 
-    def _ko_cards(self, todo):
+    def _ko_cards(self, todo, key="cards"):
         try:
             payload = [{"repo": it["repo"], "description": it["desc"][:300],
                         "contains": [s["name"] for s in it["items"][:8]]} for it in todo]
@@ -365,7 +370,7 @@ JSON 객체 하나만 출력하라. 코드블록 표시 없이.
                     self._ko_update(it["repo"], src=it["desc"], desc=str(v["desc"]).strip()[:60],
                                     icon=str(v.get("icon") or "").strip()[:4])
         finally:
-            self.ko_pending.discard("cards")
+            self.ko_pending.discard(key)
 
     def _ko_detail(self, it, readme):
         repo = it["repo"]
@@ -415,12 +420,11 @@ JSON 객체 하나만 출력하라. 코드블록 표시 없이.
     def _skill_installed(self, name):
         return any(os.path.lexists(os.path.join(d, name)) for d in (self.p.skills, self.p.skills_off))
 
-    def status(self):
-        c = self.cache()
+    def _decorate(self, raw_items):
         plugins = self._installed_plugins()
         ko = self._ko()
         items = []
-        for it in c.get("items", []):
+        for it in raw_items:
             it = dict(it)
             k = ko.get(it["repo"], {})
             if k.get("desc") and k.get("src") == it["desc"]:
@@ -435,15 +439,110 @@ JSON 객체 하나만 출력하라. 코드블록 표시 없이.
             n = sum(s["installed"] for s in subs)
             it["installed"] = "all" if n == len(subs) else ("some" if n else "none")
             items.append(it)
-        return {"items": items, "fetched_at": c.get("fetched_at"), "refreshing": self.refreshing,
-                "error": self.error, "installing": self.installing,
-                "ko_cards_pending": "cards" in self.ko_pending, "auto_ko": bool(claude_bin())}
+        return items
+
+    def status(self):
+        c = self.cache()
+        s = self.search_state
+        return {"items": self._decorate(c.get("items", [])), "fetched_at": c.get("fetched_at"),
+                "refreshing": self.refreshing, "error": self.error, "installing": self.installing,
+                "search": {"q": s["q"], "items": self._decorate(s["items"]), "searching": s["searching"],
+                           "error": s["error"]},
+                "ko_cards_pending": bool({"cards", "search"} & self.ko_pending), "auto_ko": bool(claude_bin())}
 
     def _find(self, repo):
-        for it in self.cache().get("items", []):
+        for it in self.cache().get("items", []) + self.search_state["items"]:
             if it["repo"] == repo:
                 return it
         raise DiscoverError("목록에 없는 저장소예요 — 새로고침 후 다시 시도해 주세요")
+
+    # ── GitHub 검색 ──
+    def search_async(self, q):
+        q = " ".join(str(q or "").split())
+        if not SEARCH_Q.match(q):
+            raise DiscoverError("검색어는 60자 이내의 글자·숫자로 입력해 주세요")
+        if self.search_state["searching"]:
+            raise DiscoverError("검색 중이에요 — 잠시만 기다려 주세요")
+        self.search_state = {"q": q, "items": [], "searching": True, "error": None}
+        threading.Thread(target=self._search_safe, args=(q,), daemon=True).start()
+
+    def clear_search(self):
+        if not self.search_state["searching"]:
+            self.search_state = {"q": "", "items": [], "searching": False, "error": None}
+
+    def _search_safe(self, q):
+        try:
+            items = self.search(q)
+            if self.search_state["q"] == q:
+                self.search_state = {"q": q, "items": items, "searching": False,
+                                     "error": None if items else "설치할 수 있는 플러그인·스킬을 찾지 못했어요 — 다른 말로 검색해 보세요"}
+                self.ko_cards_async(items, key="search")
+        except Exception as e:  # noqa: BLE001 — 화면에 보여주기만
+            if self.search_state["q"] == q:
+                self.search_state = {"q": q, "items": [], "searching": False,
+                                     "error": str(e) if isinstance(e, DiscoverError) else f"검색 실패: {e}"}
+
+    def search(self, q):
+        """키워드로 GitHub 저장소를 찾고, 실제로 설치할 수 있는 것만 돌려준다."""
+        found = {}
+        for query, n in ((f"{q} claude in:name,description,topics", 30),
+                         (f"{q} topic:claude-code-plugin", 15), (f"{q} topic:claude-skills", 15),
+                         (f"{q} topic:agent-skills", 15)):
+            res = self.gh.api("search/repositories", q=query, per_page=n) or {}
+            for r in res.get("items", []):
+                if not (r.get("archived") or r.get("fork")):
+                    found.setdefault(r["full_name"], r)
+        known = self.cache().get("inspect", {})
+        cands = list(found.values())[:SEARCH_INSPECT]
+
+        def look(r):
+            name = r["full_name"]
+            for store in (self._search_inspect, known):
+                c = store.get(name)
+                if c and c.get("pushed_at") == r.get("pushed_at"):
+                    return c.get("info")
+            try:
+                info = self._inspect(r)
+            except DiscoverError:
+                raise
+            except Exception:  # noqa: BLE001
+                info = None
+            self._search_inspect[name] = {"pushed_at": r.get("pushed_at"), "info": info}
+            return info
+
+        with ThreadPoolExecutor(6) as ex:
+            infos = list(ex.map(look, cands))
+        items = []
+        for r, info in zip(cands, infos):
+            if not info:
+                continue
+            items.append({
+                "repo": r["full_name"], "rank": len(items) + 1, "prev_rank": None, "search": True,
+                "url": r["html_url"], "desc": (r.get("description") or "").strip(),
+                "stars": r["stargazers_count"], "forks": r.get("forks_count", 0),
+                "language": r.get("language"), "topics": r.get("topics") or [],
+                "license": (r.get("license") or {}).get("spdx_id"),
+                "created_at": r["created_at"], "pushed_at": r.get("pushed_at"),
+                "homepage": r.get("homepage") or "", "hot": 0, "hot_basis": "search", **info,
+            })
+        return items
+
+    def item_ids(self, repo, names):
+        """설치한 항목이 '내 스킬'에서 갖게 될 id."""
+        it = self._find(repo)
+        if it["kind"] == "plugin":
+            return {n: f"plugin:{n}@{it['marketplace']}" for n in names}
+        return {n: f"skill:{n}" for n in names}
+
+    def describe(self, repo, names):
+        """그룹 추천용 글: 저장소 설명 + 한국어 설명 + 고른 항목 이름·설명 + 토픽."""
+        it = self._find(repo)
+        k = self._ko().get(repo, {})
+        subs = [s for s in it["items"] if s["name"] in set(names)] or it["items"][:5]
+        parts = [repo, it.get("desc", ""), k.get("desc", ""), " ".join(it.get("topics") or [])]
+        parts += [f"{s['name']} {s.get('desc', '')}" for s in subs]
+        return {"key": " ".join(s["name"] for s in subs), "name": repo.split("/")[1], "raw_desc": " ".join(parts),
+                "desc": k.get("desc", "")}
 
     def detail(self, repo):
         it = self._find(repo)

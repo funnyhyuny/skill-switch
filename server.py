@@ -34,6 +34,7 @@ class App:
         self.last_seen = time.time()
         self.updater = updater.Updater()
         self.restart = False
+        self.installing = 0  # 앱 안에서 설치하는 중이면 그 항목을 '새 항목'으로 띄우지 않음
         self.discover = discover.Discover(store.p)
         self.translator = translator.Translator(store)
 
@@ -56,7 +57,7 @@ class App:
             "counts": {"on": sum(i["enabled"] for i in toggleable), "total": len(toggleable)},
             "undo": self.last_action["label"] if self.last_action else None,
             "version": updater.local_version(),
-            "new_count": sum(1 for i in items if i.get("new")),
+            "new_count": 0 if self.installing else sum(1 for i in items if i.get("new")),
             "auto_ko": self.translator.available,
         }
 
@@ -78,6 +79,23 @@ class App:
                     pass
             raise
         return done
+
+    # ── 앱 안에서 설치: 그룹 추천 → 설치 → 고른 그룹에 넣고 꺼둔 채로 (켜기 버튼으로 켬) ──
+    def suggest_group(self, repo, names):
+        text = self.discover.describe(repo, names)
+        group, _ = self.store.classify(text)
+        return group or "etc"
+
+    def after_install(self, repo, done, group):
+        ids = list(self.discover.item_ids(repo, done).values())
+        items = {i["id"]: i for i in self.store.scan()}
+        for iid in ids:
+            if items.get(iid, {}).get("enabled"):
+                self.store.set_enabled(iid, False)
+        self.store.adopt([i for i in ids if i in items], {i: group for i in ids})
+        items = {i["id"]: i for i in self.store.scan()}
+        return [{"id": i, "name": items[i]["name"], "icon": items[i]["icon"], "enabled": items[i]["enabled"],
+                 "group": items[i]["group"]} for i in ids if i in items]
 
     def toggle(self, iid, enabled):
         done = self._apply([(iid, bool(enabled))])
@@ -187,15 +205,41 @@ def make_handler(app: App, port: int):
             if path == "/api/discover/refresh":
                 app.discover.refresh_async(force=True)
                 return self._send(200, app.discover.status())
+            if path == "/api/discover/search":
+                try:
+                    app.discover.search_async(body.get("q", ""))
+                except discover.DiscoverError as e:
+                    return self._send(409, {"error": str(e)})
+                return self._send(200, app.discover.status())
+            if path == "/api/discover/search/clear":
+                app.discover.clear_search()
+                return self._send(200, app.discover.status())
+            if path == "/api/discover/suggest":
+                try:
+                    names = [str(n) for n in body.get("names") or []]
+                    with app.lock:
+                        group = app.suggest_group(str(body.get("repo", "")), names)
+                except discover.DiscoverError as e:
+                    return self._send(409, {"error": str(e)})
+                return self._send(200, {"group": group})
             if path == "/api/discover/install":
+                repo = str(body.get("repo", ""))
+                group = str(body.get("group") or "etc")
+                app.installing += 1
                 try:
                     names = body.get("names")
-                    result = app.discover.install(str(body.get("repo", "")),
-                                                  [str(n) for n in names] if isinstance(names, list) else None)
+                    result = app.discover.install(repo, [str(n) for n in names] if isinstance(names, list) else None)
+                    try:
+                        with app.lock:
+                            result["installed"] = app.after_install(repo, result["done"], group) if result["done"] else []
+                    except (core.SwitchError, discover.DiscoverError, OSError) as e:
+                        result["installed"], result["warn"] = [], f"설치는 됐지만 그룹 정리에 실패했어요: {e}"
                 except discover.DiscoverError as e:
                     return self._send(409, {"error": str(e)})
                 except OSError as e:
                     return self._send(500, {"error": f"파일 작업 실패: {e}"})
+                finally:
+                    app.installing -= 1
                 return self._send(200, {"result": result, "status": app.discover.status()})
             try:
                 with app.lock:
@@ -212,7 +256,8 @@ def make_handler(app: App, port: int):
                         app.store.set_group(str(body["id"]), body.get("group") or None)
                     elif path == "/api/new/adopt":
                         ids = body.get("ids") or [i["id"] for i in app.store.scan() if i.get("new")]
-                        app.store.adopt([str(x) for x in ids])
+                        groups = body.get("groups") if isinstance(body.get("groups"), dict) else {}
+                        app.store.adopt([str(x) for x in ids], {str(k): str(v) for k, v in groups.items()})
                     elif path == "/api/update/apply":
                         try:
                             new = app.updater.apply()

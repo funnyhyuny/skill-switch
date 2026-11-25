@@ -96,6 +96,7 @@ function render() {
   const nb = $("#new-btn");
   nb.hidden = !s.new_count;
   nb.textContent = `🆕 새 항목 ${s.new_count}개 정리하기`;
+  autoOpenNew(s);
 
   const focusedId = document.activeElement?.closest?.("[data-id]")?.dataset.id;
   const focusedCls = document.activeElement?.classList?.contains("more") ? ".more" : ".switch";
@@ -152,7 +153,7 @@ function card(it, g) {
 
   const ctrl = $(".ctrl", el);
   if (it.readonly) {
-    ctrl.innerHTML = `<span class="locked"><span aria-hidden="true">🔒</span>연결됨 <a href="${esc(ui.state.cloud_settings_url)}" target="_blank" rel="noopener">설정 열기</a></span>`;
+    ctrl.innerHTML = `<span class="locked" title="claude.ai에 연결됨 — 켜고 끄기는 claude.ai 설정에서 해요"><span aria-hidden="true">🔒</span><span class="visually-hidden">연결됨</span><a href="${esc(ui.state.cloud_settings_url)}" target="_blank" rel="noopener" aria-label="${esc(it.name)} claude.ai 설정 열기">설정 ↗</a></span>`;
   } else {
     const b = document.createElement("button");
     b.type = "button";
@@ -317,28 +318,38 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// ── 새 항목 정리 ──
-$("#new-btn").addEventListener("click", () => {
+// ── 새 항목 정리 (앱 밖에서 설치한 것도: 그룹 추천 → 고르고 확인) ──
+const newSeen = new Set(); // 이번에 이미 물어본 항목 — '나중에'를 누르면 같은 항목으로 다시 띄우지 않음
+function autoOpenNew(s) {
+  const fresh = s.items.filter((i) => i.new && !newSeen.has(i.id));
+  if (!fresh.length || document.querySelector("dialog[open]") || document.hidden) return;
+  openNew();
+}
+function openNew() {
   const s = ui.state;
-  const groupOf = Object.fromEntries(s.groups.map((g) => [g.id, g]));
   const presetOf = Object.fromEntries(s.presets.map((p) => [p.id, p]));
-  $("#new-list").innerHTML = s.items.filter((i) => i.new).map((it) => {
-    const g = groupOf[it.group] || groupOf.etc;
+  const items = s.items.filter((i) => i.new);
+  items.forEach((i) => newSeen.add(i.id));
+  $("#new-list").innerHTML = items.map((it) => {
     const modes = [...it.presets, ...(it.suggested_presets || [])].map((pid) => presetOf[pid]).filter(Boolean);
+    const opts = s.groups.map((g) => `<option value="${esc(g.id)}" ${g.id === it.group ? "selected" : ""}>${g.icon} ${esc(g.name)}${g.id === it.group ? " (추천)" : ""}</option>`).join("");
     return `<li><span class="nl-emoji" aria-hidden="true">${it.icon}</span>
-      <div><b>${esc(it.name)}</b> <span class="nl-kind">${esc(s.kind_labels[it.kind] || it.kind)}</span>
-      <div class="nl-place">그룹 <span class="chip">${g.icon} ${esc(g.name)}</span>
-      ${modes.length ? `모드 ${modes.map((p) => `<span class="chip">${p.icon} ${esc(p.name)}</span>`).join("")}` : `<span class="nl-none">들어갈 모드 없음</span>`}</div></div></li>`;
+      <div class="nl-body"><b>${esc(it.name)}</b> <span class="nl-kind">${esc(s.kind_labels[it.kind] || it.kind)}</span>
+      ${it.desc ? `<div class="nl-desc">${esc(it.desc)}</div>` : ""}
+      <div class="nl-place"><label>그룹 <select class="nl-group" data-id="${esc(it.id)}" aria-label="${esc(it.name)} 넣을 그룹">${opts}</select></label>
+      ${modes.length ? `모드 ${modes.map((p) => `<span class="chip">${p.icon} ${esc(p.name)}</span>`).join("")}` : ""}</div></div></li>`;
   }).join("");
   const d = $("#new-dialog");
   d.returnValue = "";
-  d.showModal();
-});
+  if (!d.open) d.showModal();
+}
+$("#new-btn").addEventListener("click", openNew);
 $("#new-dialog").addEventListener("close", async (e) => {
   if (e.target.returnValue !== "adopt") return;
+  const groups = Object.fromEntries([...document.querySelectorAll("#new-list .nl-group")].map((x) => [x.dataset.id, x.value]));
   try {
-    setState(await api("/api/new/adopt", {}));
-    toast("새 항목을 그룹과 모드에 넣었어요");
+    setState(await api("/api/new/adopt", { ids: Object.keys(groups), groups }));
+    toast("고른 그룹에 넣었어요");
   } catch (err) { toast(err.message, true); }
 });
 

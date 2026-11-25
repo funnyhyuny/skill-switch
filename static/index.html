@@ -27,7 +27,7 @@
     </div>
     <nav class="tabs" role="tablist" aria-label="화면">
       <button type="button" role="tab" data-tab="mine" aria-selected="true">🎛️ 내 스킬</button>
-      <button type="button" role="tab" data-tab="discover" aria-selected="false">🔥 인기 30</button>
+      <button type="button" role="tab" data-tab="discover" aria-selected="false">🔎 찾기·인기</button>
     </nav>
     <div class="controls">
       <label class="search">
@@ -49,6 +49,14 @@
   </main>
 
   <main id="discover" hidden>
+    <form class="d-search" id="disc-search" role="search">
+      <label class="search">
+        <span class="visually-hidden">GitHub에서 스킬·플러그인 검색</span>
+        <svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>
+        <input id="disc-q" type="search" maxlength="60" placeholder="GitHub에서 스킬·플러그인 찾기 (예: pdf, 주식, figma, test)" autocomplete="off">
+      </label>
+      <button type="submit" class="btn primary" id="disc-go">검색</button>
+    </form>
     <div class="d-bar">
       <div>
         <h2 class="d-title">GitHub에서 뜨는 Claude Code 플러그인·스킬</h2>
@@ -85,6 +93,20 @@
     </form>
   </dialog>
 
+  <dialog id="inst-dialog" class="inst" aria-labelledby="inst-title">
+    <form method="dialog">
+      <div class="dt-head">
+        <span class="dt-emoji" id="inst-emoji" aria-hidden="true"></span>
+        <div class="dt-names">
+          <h2 id="inst-title"></h2>
+          <p class="orig" id="inst-orig"></p>
+        </div>
+      </div>
+      <div class="inst-body" id="inst-body" aria-live="polite"></div>
+      <div class="dialog-actions" id="inst-actions"></div>
+    </form>
+  </dialog>
+
   <footer class="bottom">
     <p class="notice"><span aria-hidden="true">⚠</span> 바꾼 내용은 <b>Claude Code를 새로 열면</b> 적용돼요</p>
     <div class="bottom-actions">
@@ -95,13 +117,13 @@
 
   <dialog id="new-dialog" aria-labelledby="new-title">
     <form method="dialog">
-      <h2 id="new-title">새로 설치된 항목</h2>
-      <p class="dialog-sub">이름과 설명을 보고 알맞은 그룹과 모드를 골랐어요. 정리하면 모드 버튼에 포함돼요.</p>
+      <h2 id="new-title">🆕 새로 설치된 항목이 있어요</h2>
+      <p class="dialog-sub">어디에 넣을지 추천했어요. 다른 그룹이 좋으면 바꾸고 <b>정리하기</b>를 눌러 주세요.</p>
       <ul class="new-list" id="new-list"></ul>
       <p class="dialog-sub small">그룹은 나중에 카드의 ⋯ 버튼으로 바꿀 수 있어요.</p>
       <div class="dialog-actions">
         <button class="btn ghost" value="cancel">나중에</button>
-        <button class="btn primary" value="adopt">정리하기</button>
+        <button class="btn primary" value="adopt">이 그룹에 넣기</button>
       </div>
     </form>
   </dialog>

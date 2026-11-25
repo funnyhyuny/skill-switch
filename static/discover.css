@@ -99,3 +99,49 @@ dialog.disc .orig a { color: var(--ink); font-weight: 600; }
 }
 dialog.disc .btn.primary:disabled { opacity: .4; cursor: default; }
 .d-items small { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* GitHub 검색 */
+.d-search { display: flex; gap: 8px; margin-bottom: 16px; }
+.d-search .search { flex: 1; min-width: 0; }
+.d-search .btn { min-height: 40px; flex: none; }
+.d-search .btn:disabled { opacity: .6; cursor: progress; }
+.d-title .linkish { font-size: 13px; vertical-align: 2px; }
+.dcard.searched { padding-left: 14px; }
+
+/* 설치 흐름 */
+dialog.inst { width: min(520px, calc(100vw - 32px)); }
+.inst-body { margin-top: 14px; }
+.inst-what { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; font-size: 13px; color: var(--ink-2); }
+.inst-body .group-list { margin-bottom: 4px; }
+.group-list .rec {
+  font-size: 10.5px; font-weight: 800; color: #fff; background: oklch(0.6 0.16 150);
+  border-radius: 4px; padding: 0 5px; margin-left: 2px; line-height: 16px;
+}
+.inst-progress { display: flex; gap: 14px; align-items: center; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); margin-bottom: 12px; }
+.inst-progress small { color: var(--ink-2); }
+.spin {
+  display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px;
+  border: 2px solid var(--line-strong); border-top-color: var(--ink); animation: spin .8s linear infinite;
+}
+.spin.big { width: 26px; height: 26px; border-width: 3px; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
+.inst-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; max-height: 44vh; overflow: auto; }
+.inst-list li { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.inst-list b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plug {
+  flex: none; border-radius: 8px; padding: 0 14px; min-height: 34px; cursor: pointer; font-weight: 700; font-size: 13.5px;
+  border: 1px solid transparent; background: var(--ink); color: var(--panel); white-space: nowrap;
+}
+.plug:hover { filter: brightness(1.15); }
+.plug.on { background: transparent; color: oklch(0.55 0.13 150); border-color: color-mix(in oklab, oklch(0.55 0.13 150) 50%, transparent); cursor: default; }
+.inst-fail { color: var(--danger); font-size: 13.5px; margin: 8px 0 0; }
+
+/* 새 항목: 그룹 고르기 */
+.nl-body { flex: 1; min-width: 0; }
+.nl-desc { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+.nl-place label { display: inline-flex; align-items: center; gap: 6px; }
+.nl-group {
+  font: inherit; font-size: 13px; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: 6px; padding: 3px 6px; min-height: 30px;
+}

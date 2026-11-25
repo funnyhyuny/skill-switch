@@ -197,7 +197,8 @@ main { flex: 1; padding: 8px clamp(16px, 4vw, 36px) 96px; }
 .desc { margin: 0; color: var(--ink-2); font-size: 14px; min-height: 1.5em; }
 .card.off .desc { color: var(--ink-off); }
 
-.card-foot { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 4px; }
+.card-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: auto; padding-top: 4px; }
+.card-foot > * { flex: none; white-space: nowrap; }  /* 글자가 중간에서 줄바꿈되지 않게 */
 .card-foot .ctrl { margin-left: auto; }
 .detail-btn {
   font-size: 12px; color: var(--ink-2); background: transparent; cursor: pointer;
@@ -247,8 +248,8 @@ dialog.detail { width: min(520px, calc(100vw - 32px)); }
 .switch[aria-checked="false"] .thumb { transform: translateX(0); }
 .switch:disabled { cursor: progress; }
 
-.locked { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); }
-.locked a { color: var(--ink); font-weight: 600; text-decoration: none; border: 1px solid var(--line-strong); border-radius: 6px; padding: 0 8px; line-height: 28px; }
+.locked { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+.locked a { color: var(--ink); font-weight: 600; text-decoration: none; border: 1px solid var(--line-strong); border-radius: 4px; padding: 0 8px; line-height: 22px; }
 .locked a:hover { background: var(--surface); }
 
 /* ── 하단 ── */

@@ -264,8 +264,9 @@ class Store:
         known = set(data.get("known", []))
         return [i for i in items if i["id"] not in known]
 
-    def adopt(self, ids):
-        """새 항목 정리: 추천 그룹 고정 + 추천 모드에 추가 + '본 것'으로 기록."""
+    def adopt(self, ids, groups=None):
+        """새 항목 정리: 그룹 고정(groups에 고른 게 있으면 그것, 없으면 추천) + 추천 모드에 추가 + '본 것'으로 기록."""
+        groups = {k: v for k, v in (groups or {}).items() if v in {g["id"] for g in self.meta["groups"]}}
         items = {i["id"]: i for i in self.scan()}
         extra = _read_json(self.p.presets_extra, {}) or {}
         overrides = self.group_overrides()
@@ -275,7 +276,9 @@ class Store:
             it = items.get(iid)
             if not it:
                 continue
-            if iid not in overrides and iid not in self.meta["items"]:
+            if iid in groups:
+                overrides[iid] = groups[iid]
+            elif iid not in overrides and iid not in self.meta["items"]:
                 overrides[iid] = it["group"]
             for pid in it.get("suggested_presets", []):
                 if pid in preset_ids and iid not in extra.setdefault(pid, []):
